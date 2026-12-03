@@ -1,0 +1,4717 @@
+{
+  "title": "The heat trend of South Africa",
+  "conversationId": "conv-1796272130411-kttz6",
+  "createdAt": "2026-12-03T04:28:50.411Z",
+  "updatedAt": "2026-12-03T04:35:43.657Z",
+  "exportedAt": "2026-12-03T04:36:39.224Z",
+  "turns": [
+    {
+      "id": "turn-1796272130409-yk2e",
+      "kind": "chat",
+      "query": "The heat trend over African over the last 5 years and the country with the hottest weather, so what datasets are we using then.",
+      "createdAt": "2026-12-03T04:28:50.410Z",
+      "submissionOptions": {
+        "outputs": [
+          "maps",
+          "charts",
+          "csv",
+          "statistics"
+        ],
+        "studyAreaMode": "location",
+        "location": {
+          "name": "African",
+          "country": null,
+          "admin_level": null,
+          "region_id": null
+        },
+        "hasManualOverrides": false
+      },
+      "assistantReply": "For a continent‑wide “heat‑trend” analysis over the last 5 years (i.e., 2019 – 2024) and to identify the single country that has experienced the highest temperatures, the most appropriate Earth‑observation products in the Lumens catalog are:\n\n| Variable needed | Recommended dataset(s) | Spatial/temporal resolution | Why it’s useful |\n|-----------------|------------------------|-----------------------------|-----------------|\n| **Land‑surface temperature (day‑time)** | **`modis_lst_day`** – MODIS Terra Land Surface Temperature (8‑day, 1 km) | 8‑day composites, 1 km grid | Direct satellite measurement of surface heating; good for detecting seasonal and inter‑annual trends. |\n| **Land‑surface temperature (night‑time)** | **`modis_lst_night`** – MODIS Terra Night‑time Land Surface Temperature (8‑day, 1 km) | 8‑day composites, 1 km grid | Night‑time LST is less affected by solar angle and can highlight persistent heat islands. |\n| **Air‑temperature (2 m)** | **`era5_air_temp_monthly`** – ERA5‑Land Monthly Aggregated (2 m air temperature) | Monthly, ~9 km (reanalysis) | Provides a physically‑consistent air‑temperature field that can be compared across the whole continent and is useful for ranking countries by mean/maximum temperature. |\n| **Skin temperature (surface skin)** | **`era5_skin_temp_monthly`** – ERA5‑Land Monthly Aggregated (skin temperature) | Monthly, ~9 km | Represents the temperature of the land surface itself (useful for heat‑stress assessments). |\n| **Optional – validation / context** | **`noaa_oisst_daily`** – NOAA Optimum Interpolation Sea‑Surface Temperature (daily) | Daily, 0.25° (~25 km) | If you need a marine reference (e.g., coastal heat influence) or to compare land vs. ocean warming. |\n\n### Typical workflow\n\n1. **Define the study area** – the entire African continent (bounding box roughly − 35 ° W to + 51 ° E, − 35 ° S to + 38 ° N).  \n2. **Temporal window** – 5 years of data (e.g., 1 Jan 2019 – 31 Dec 2023, or the most recent full 5‑year period available).  \n3. **Extract the temperature variable** – pull the `land_surface_temperature` band from `modis_lst_day` (and optionally `modis_lst_night`) for each 8‑day composite, then aggregate to annual or monthly means.  \n4. **Trend analysis** – compute a linear (or Mann‑Kendall) trend for each grid cell across the 5 years.  \n5. **Country‑level summarisation** – overlay the African country boundaries (e.g., from a GIS shapefile) and calculate the mean/maximum temperature trend per country. The country with the highest **average** temperature (or the steepest positive trend) can be reported as “the hottest”.  \n6. **Cross‑check with ERA5** – repeat the same aggregation using `era5_air_temp_monthly` (or `era5_skin_temp_monthly`) to ensure the satellite‑derived LST trends are consistent with reanalysis air‑temperature trends.  \n\n### Why these datasets?\n\n- **MODIS LST** provides the highest spatial resolution (1 km) for surface temperature across the whole continent and has a consistent 8‑day cadence, which is ideal for detecting short‑term heat spikes and long‑term trends.  \n- **ERA5‑Land** gives a physically‑based air‑temperature product that is less sensitive to surface emissivity changes and cloud contamination, making it a robust complement for trend validation and for ranking countries by *air* temperature rather than surface temperature alone.  \n- Both are freely available, have global coverage, and span the required 5‑year period.  \n\nIf you later decide to run the actual computation (e.g., retrieve the data, calculate trends, and produce a map), just let me know the exact dates, any preferred aggregation (monthly vs. annual), and whether you’d like the analysis performed on day‑time LST, night‑time LST, or both. I can then launch the `run_earth_observation_analysis` skill with the appropriate parameters."
+    },
+    {
+      "id": "turn-1796272166181-qwbk",
+      "kind": "analysis",
+      "query": "Great, enter the values and start the research.",
+      "createdAt": "2026-12-03T04:29:26.181Z",
+      "submissionOptions": {
+        "studyAreaMode": "bounding_box",
+        "startDate": "2019-01-01",
+        "endDate": "2023-12-31",
+        "outputs": [
+          "charts",
+          "statistics"
+        ],
+        "datasetKey": "modis_lst_day",
+        "band": "LST_Day_1km",
+        "qualityLevel": "moderate",
+        "boundingBox": {
+          "west": -35,
+          "south": -35,
+          "east": 51,
+          "north": 38
+        }
+      },
+      "assistantReply": "Compute 8‑day land‑surface temperature trend over Africa for the last 5 years using MODIS Terra day LST.",
+      "analysisId": "bec625ef71cf4f6f86f61b7a7d6385f5",
+      "error": {
+        "message": "Requested study area is larger than the 2,500,000 km2 limit. Reduce the bounding box or analyse a smaller administrative unit.",
+        "endpoint": "https://lumens-9vsn.onrender.com/api/v1/analyses/bec625ef71cf4f6f86f61b7a7d6385f5/result",
+        "errorCode": "lumens_error",
+        "isNetworkError": false,
+        "timestamp": "2026-12-03T04:29:42.489Z"
+      }
+    },
+    {
+      "id": "turn-1796272206809-k1t1",
+      "kind": "chat",
+      "query": "It's to big so let's do it in batches.",
+      "createdAt": "2026-12-03T04:30:06.809Z",
+      "submissionOptions": {
+        "outputs": [
+          "maps",
+          "charts",
+          "csv",
+          "statistics"
+        ],
+        "studyAreaMode": "location",
+        "location": {
+          "name": "Batches",
+          "country": null,
+          "admin_level": null,
+          "region_id": null
+        },
+        "hasManualOverrides": false
+      },
+      "assistantReply": "Sure, we can process the analysis in batches. How would you like to split the work? For example, we could run one batch per year (2019‑2023) or divide Africa into geographic quadrants (NW, NE, SW, SE). Please let me know your preferred batching approach or any other split you have in mind."
+    },
+    {
+      "id": "turn-1796272222713-otds",
+      "kind": "analysis",
+      "query": "Four geographic quadrants (NW, NE, SW, SE)",
+      "createdAt": "2026-12-03T04:30:22.713Z",
+      "submissionOptions": {
+        "studyAreaMode": "bounding_box",
+        "startDate": "2019-01-01",
+        "endDate": "2023-12-31",
+        "outputs": [
+          "charts",
+          "statistics"
+        ],
+        "datasetKey": "modis_lst_day",
+        "band": "LST_Day_1km",
+        "qualityLevel": "moderate",
+        "boundingBox": {
+          "west": -35,
+          "south": 0,
+          "east": 8,
+          "north": 38
+        }
+      },
+      "assistantReply": "Compute 8‑day MODIS Terra day land surface temperature trend for African Northwest quadrant (lat 0 to 38 N, lon -35 to 8 E) over 2019‑2023.",
+      "analysisId": "6d32c9ee10e94927a2c19a29c727944e",
+      "error": {
+        "message": "Requested study area is larger than the 2,500,000 km2 limit. Reduce the bounding box or analyse a smaller administrative unit.",
+        "endpoint": "https://lumens-9vsn.onrender.com/api/v1/analyses/6d32c9ee10e94927a2c19a29c727944e/result",
+        "errorCode": "lumens_error",
+        "isNetworkError": false,
+        "timestamp": "2026-12-03T04:30:31.551Z"
+      }
+    },
+    {
+      "id": "turn-1796272250267-5kmi",
+      "kind": "chat",
+      "query": "Okay let's do for west Africa.",
+      "createdAt": "2026-12-03T04:30:50.267Z",
+      "submissionOptions": {
+        "outputs": [
+          "maps",
+          "charts",
+          "csv",
+          "statistics"
+        ],
+        "studyAreaMode": "location",
+        "location": {
+          "name": "West Africa",
+          "country": null,
+          "admin_level": null,
+          "region_id": null
+        },
+        "hasManualOverrides": false
+      },
+      "assistantReply": "Please specify the exact longitude bounds (or a reference country/region) you want to use for \"West Africa\" so I can define the study area."
+    },
+    {
+      "id": "turn-1796272261741-t1lb",
+      "kind": "analysis",
+      "query": "Use longitude -35° to -10°, latitude -35° to 38° (full north‑south extent).",
+      "createdAt": "2026-12-03T04:31:01.741Z",
+      "submissionOptions": {
+        "studyAreaMode": "bounding_box",
+        "startDate": "2019-01-01",
+        "endDate": "2023-12-31",
+        "outputs": [
+          "charts",
+          "statistics"
+        ],
+        "datasetKey": "modis_lst_day",
+        "band": "LST_Day_1km",
+        "qualityLevel": "moderate",
+        "boundingBox": {
+          "west": -35,
+          "south": -35,
+          "east": -10,
+          "north": 38
+        }
+      },
+      "assistantReply": "Computing 8‑day MODIS Terra day land surface temperature trend for West Africa (lon -35 to -10, lat -35 to 38) for the period 2019‑01‑01 to 2023‑12‑31.",
+      "analysisId": "8731597fd57c41439acfb3059a06f019",
+      "error": {
+        "message": "Requested study area is larger than the 2,500,000 km2 limit. Reduce the bounding box or analyse a smaller administrative unit.",
+        "endpoint": "https://lumens-9vsn.onrender.com/api/v1/analyses/8731597fd57c41439acfb3059a06f019/result",
+        "errorCode": "lumens_error",
+        "isNetworkError": false,
+        "timestamp": "2026-12-03T04:31:10.741Z"
+      }
+    },
+    {
+      "id": "turn-1796272301655-gy2i",
+      "kind": "chat",
+      "query": "Let's do for south Africa then let's say hottest city over the past 5 years.",
+      "createdAt": "2026-12-03T04:31:41.655Z",
+      "submissionOptions": {
+        "outputs": [
+          "maps",
+          "charts",
+          "csv",
+          "statistics"
+        ],
+        "studyAreaMode": "location",
+        "location": {
+          "name": "South Africa Then Let's Say Hottest City",
+          "country": null,
+          "admin_level": null,
+          "region_id": null
+        },
+        "hasManualOverrides": false
+      },
+      "assistantReply": "Tell me what you want to explore."
+    },
+    {
+      "id": "turn-1796272319767-fpfu",
+      "kind": "analysis",
+      "query": "Input the right value and proceed.",
+      "createdAt": "2026-12-03T04:31:59.767Z",
+      "submissionOptions": {
+        "studyAreaMode": "bounding_box",
+        "startDate": "2019-01-01",
+        "endDate": "2023-12-31",
+        "outputs": [
+          "charts",
+          "statistics"
+        ],
+        "datasetKey": "modis_lst_day",
+        "band": "LST_Day_1km",
+        "qualityLevel": "moderate",
+        "boundingBox": {
+          "west": 16,
+          "south": -35,
+          "east": 33,
+          "north": -22
+        }
+      },
+      "assistantReply": "Compute the 8‑day MODIS Terra day land surface temperature trend over South Africa (16°E to 33°E, -35° to -22°) for the period 2019‑01‑01 to 2023‑12‑31.",
+      "analysisId": "62ec43e447764d968cc15897f91a84d2",
+      "provenance": "earth_engine",
+      "result": {
+        "analysisId": "62ec43e447764d968cc15897f91a84d2",
+        "status": "completed",
+        "title": "What is the land‑surface temperature trend over South Africa (16°E‑33°E,",
+        "query": "What is the land‑surface temperature trend over South Africa (16°E‑33°E, -35° to -22°) from 2019‑2023?",
+        "summary": "I analysed MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (band LST_Day_1km, K) for bbox 16.0000,-35.0000,33.0000,-22.0000 over 2019-01-01 to 2023-12-31, using the 8-day composite record at 1000 m native resolution with moderate quality filtering. 229 valid observation timestamps were retrieved and 99 of 110 analysis grid cells contained valid data.\n\nThe area-mean value over the study area is 30.63 degC (median 32.12 degC), ranging from 17.12 degC to 45.24 degC across observations, with a standard deviation of 7.21 degC. The 95% confidence interval of the mean is 29.70 degC to 31.57 degC.\n\nTrend: the record is sub-annual, so the annual cycle was removed with a harmonic fit (annual amplitude 9.53 degC). The Mann-Kendall test on the seasonally adjusted residuals gives S = -11,764.0, tau = -0.451 and p = 0.0000, so the trend is significant at the 99% confidence level (p < 0.01). Sen's slope is -0.9078 degC (difference)/year, and the least-squares slope is -0.7234 degC (difference)/year (R2 = 0.021). For reference, testing the raw seasonal series instead gives p = 0.6659, which is why the seasonal correction matters. A Pettitt change-point test found no significant change point at the 95% level (strongest candidate 2021-03-06).\n\nChange between 2019-01-01 and 2023-01-01: 0 of 99 grid cells increased and 99 decreased, with a mean change of -3.421 degC (difference) and a range from -5.850 degC (difference) to -1.786 degC (difference). The largest increase is -1.786 degC (difference) at -29.1500 N, 32.2273 E (cell r004c010). The largest decrease is -5.850 degC (difference) at -31.7500 N, 26.0455 E.\n\nLand-cover change could not be quantified: modis_lst_day is a continuous variable, so class change does not apply.\n\nMethod note: Absolute values converted from kelvin to degrees Celsius for readability.",
+        "keyFindings": [
+          "Area-mean value over the study area (bbox 16.0000,-35.0000,33.0000,-22.0000): 30.635 degC",
+          "Trend in the area-mean series (Sen's slope) (bbox 16.0000,-35.0000,33.0000,-22.0000): -0.9078 degC (difference)/year",
+          "Largest per-cell increase between the first and last year (-29.15, 32.227273): -1.786 degC (difference)"
+        ],
+        "keyFindingItems": [
+          {
+            "finding": "Area-mean value over the study area",
+            "value": 30.635,
+            "units": "degC",
+            "location": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+            "evidence": "statistics.temporal.mean (area mean of the quality-masked time series)"
+          },
+          {
+            "finding": "Trend in the area-mean series (Sen's slope)",
+            "value": -0.9078,
+            "units": "degC (difference)/year",
+            "location": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+            "evidence": "trend.mann_kendall.p_value=3.661763043678173e-07; significant_at_95=True; trend.sens_slope.slope_per_year"
+          },
+          {
+            "finding": "Largest per-cell increase between the first and last year",
+            "value": -1.786,
+            "units": "degC (difference)",
+            "location": "-29.15, 32.227273",
+            "evidence": "change.largest_increases[0]"
+          }
+        ],
+        "measurements": [
+          {
+            "label": "Area-mean value over the study area",
+            "value": 30.635,
+            "unit": "degC",
+            "context": "bbox 16.0000,-35.0000,33.0000,-22.0000"
+          },
+          {
+            "label": "Trend in the area-mean series (Sen's slope)",
+            "value": -0.9078,
+            "unit": "degC (difference)/year",
+            "context": "bbox 16.0000,-35.0000,33.0000,-22.0000"
+          },
+          {
+            "label": "Largest per-cell increase between the first and last year",
+            "value": -1.786,
+            "unit": "degC (difference)",
+            "context": "-29.15, 32.227273"
+          },
+          {
+            "label": "Temporal Area Mean",
+            "value": 303.7849,
+            "unit": "K",
+            "uncertainty": "95% CI: 302.8506–304.7192",
+            "context": "229 timestamps"
+          },
+          {
+            "label": "Temporal Min / Max",
+            "value": "290.2709 – 318.3916",
+            "unit": "K",
+            "context": "2019-01-01 to 2023-12-27"
+          },
+          {
+            "label": "Spatial Grid Mean",
+            "value": 303.2041,
+            "unit": "K",
+            "context": "99 grid cells"
+          }
+        ],
+        "geographicalObservations": [
+          {
+            "region": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+            "observation": "Study area covering 2399366.981 km² (user_bounding_box).",
+            "magnitude": "99 grid cells"
+          }
+        ],
+        "uncertaintyAndLimitations": [
+          "Radiometric land surface temperature, not air temperature.",
+          "Clear-sky 8-day composite: cloudy days are excluded, which biases means in cloud-prone seasons.",
+          "1 km pixels mix land cover types; urban heat islands are attenuated at this resolution.",
+          "Pixels flagged unreliable by the mandatory QA are excluded at strict quality level.",
+          "Reduction scale coarsened from 1,000 m to 1,549 m to keep the 2,399,367 km2 study area inside the 1,000,000-pixel reduction budget.",
+          "1 timestamps had no valid pixels after quality filtering and were excluded from all statistics rather than filled.",
+          "Grid-cell values are area means; they smooth sub-cell variability and cannot resolve features finer than the native resolution."
+        ],
+        "followUpSuggestions": [],
+        "maps": [
+          {
+            "id": "spatial-grid-map",
+            "title": "land surface temperature — bbox 16.0000,-35.0000,33.0000,-22.0000",
+            "description": "Interactive geospatial grid built from downloads.geojson.",
+            "dataset": "MODIS/061/MOD11A2",
+            "datasetDisplayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "variable": "LST_Day_1km",
+            "units": "K",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "spatialResolution": "1000 m",
+            "center": [
+              24.5,
+              -28.5
+            ],
+            "zoom": 9,
+            "bounds": [
+              [
+                16,
+                -35
+              ],
+              [
+                33,
+                -22
+              ]
+            ],
+            "legend": {
+              "title": "LST_Day_1km",
+              "min": 296.6569,
+              "max": 311.1298,
+              "unit": "K",
+              "stops": [
+                {
+                  "color": "#2563eb"
+                },
+                {
+                  "color": "#16a34a"
+                },
+                {
+                  "color": "#eab308"
+                },
+                {
+                  "color": "#dc2626"
+                }
+              ]
+            },
+            "layers": [
+              {
+                "id": "study-area-boundary",
+                "name": "Study Area Boundary",
+                "type": "boundary",
+                "visible": true,
+                "opacity": 0.9,
+                "url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/study_area.geojson"
+              }
+            ]
+          }
+        ],
+        "charts": [
+          {
+            "id": "annual-aggregation",
+            "title": "Annual Aggregation",
+            "subtitle": "Yearly area-mean, minimum, and maximum across observed timestamps",
+            "type": "line",
+            "xKey": "year",
+            "xLabel": "Year",
+            "yLabel": "K",
+            "unit": "K",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "mean",
+                "name": "Annual Mean",
+                "color": "#2563eb",
+                "unit": "K"
+              },
+              {
+                "key": "max",
+                "name": "Maximum",
+                "color": "#dc2626",
+                "unit": "K"
+              },
+              {
+                "key": "min",
+                "name": "Minimum",
+                "color": "#0f766e",
+                "unit": "K"
+              }
+            ],
+            "data": [
+              {
+                "year": 2019,
+                "mean": 306.25494975537464,
+                "max": 318.39155748880165,
+                "min": 293.53238599045994
+              },
+              {
+                "year": 2020,
+                "mean": 304.4622824632841,
+                "max": 314.75112647255645,
+                "min": 291.16335302329145
+              },
+              {
+                "year": 2021,
+                "mean": 303.3324323079011,
+                "max": 313.8214528750884,
+                "min": 290.84347421438605
+              },
+              {
+                "year": 2022,
+                "mean": 302.0387448685146,
+                "max": 310.6091844169315,
+                "min": 290.38431209581677
+              },
+              {
+                "year": 2023,
+                "mean": 302.7981878049484,
+                "max": 314.30157911242446,
+                "min": 290.2709004581438
+              }
+            ]
+          },
+          {
+            "id": "monthly-climatology",
+            "title": "Monthly Climatology",
+            "subtitle": "Seasonal cycle averaged across the observation period",
+            "type": "composed",
+            "xKey": "month_name",
+            "xLabel": "Month",
+            "yLabel": "K",
+            "unit": "K",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "mean",
+                "name": "Monthly Mean",
+                "type": "line",
+                "color": "#2563eb",
+                "unit": "K"
+              },
+              {
+                "key": "median",
+                "name": "Median",
+                "type": "line",
+                "color": "#0f766e",
+                "unit": "K"
+              }
+            ],
+            "data": [
+              {
+                "month_name": "Jan",
+                "mean": 310.61757794623145,
+                "median": 310.26151152539603
+              },
+              {
+                "month_name": "Feb",
+                "mean": 308.00981962317184,
+                "median": 307.4601385407956
+              },
+              {
+                "month_name": "Mar",
+                "mean": 304.81539882766,
+                "median": 304.9385809253905
+              },
+              {
+                "month_name": "Apr",
+                "mean": 301.0449783303683,
+                "median": 301.14762335277237
+              },
+              {
+                "month_name": "May",
+                "mean": 296.95375491108433,
+                "median": 296.80676919492055
+              },
+              {
+                "month_name": "Jun",
+                "mean": 293.0771748807249,
+                "median": 293.201224628683
+              },
+              {
+                "month_name": "Jul",
+                "mean": 293.41256829242496,
+                "median": 293.13786439477826
+              },
+              {
+                "month_name": "Aug",
+                "mean": 298.3418831641451,
+                "median": 297.73487386717824
+              },
+              {
+                "month_name": "Sep",
+                "mean": 305.93858927441295,
+                "median": 306.0843846208204
+              },
+              {
+                "month_name": "Oct",
+                "mean": 311.0463462908349,
+                "median": 310.760658003659
+              },
+              {
+                "month_name": "Nov",
+                "mean": 312.3695264372286,
+                "median": 312.5319437946576
+              },
+              {
+                "month_name": "Dec",
+                "mean": 311.14636464453747,
+                "median": 311.4077584412069
+              }
+            ]
+          },
+          {
+            "id": "spatial-distribution",
+            "title": "Spatial Value Distribution",
+            "subtitle": "Frequency distribution across analysis grid cells",
+            "type": "distribution",
+            "xKey": "bin",
+            "xLabel": "K",
+            "yLabel": "Grid cells",
+            "unit": "cells",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "count",
+                "name": "Grid Cell Count",
+                "color": "#2563eb",
+                "unit": "cells"
+              }
+            ],
+            "data": [
+              {
+                "bin": "296.6569–298.1041",
+                "count": 8
+              },
+              {
+                "bin": "298.1041–299.5514",
+                "count": 12
+              },
+              {
+                "bin": "299.5514–300.9987",
+                "count": 13
+              },
+              {
+                "bin": "300.9987–302.446",
+                "count": 7
+              },
+              {
+                "bin": "302.446–303.8933",
+                "count": 15
+              },
+              {
+                "bin": "303.8933–305.3406",
+                "count": 10
+              },
+              {
+                "bin": "305.3406–306.7879",
+                "count": 16
+              },
+              {
+                "bin": "306.7879–308.2352",
+                "count": 10
+              },
+              {
+                "bin": "308.2352–309.6825",
+                "count": 5
+              },
+              {
+                "bin": "309.6825–311.1298",
+                "count": 3
+              }
+            ]
+          }
+        ],
+        "staticMaps": [],
+        "staticCharts": [
+          {
+            "filename": "chart_timeseries.png",
+            "type": "chart",
+            "description": "Time series of LST_Day_1km for bbox 16.0000,-35.0000,33.0000,-22.0000 with the least-squares trend.",
+            "size_bytes": 142527,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_timeseries.png",
+            "metadata": {
+              "timestamps": 229,
+              "units": "degC"
+            }
+          },
+          {
+            "filename": "chart_monthly_climatology.png",
+            "type": "chart",
+            "description": "Monthly climatology computed from the retrieved observations, with inter-annual variability.",
+            "size_bytes": 51488,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_monthly_climatology.png",
+            "metadata": {}
+          },
+          {
+            "filename": "chart_annual_trend.png",
+            "type": "chart",
+            "description": "Annual aggregation of the retrieved observations with inter-annual variability.",
+            "size_bytes": 61269,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_annual_trend.png",
+            "metadata": {}
+          },
+          {
+            "filename": "chart_distribution.png",
+            "type": "chart",
+            "description": "Distribution of grid-cell mean values across the study area.",
+            "size_bytes": 52727,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_distribution.png",
+            "metadata": {}
+          }
+        ],
+        "downloads": {
+          "csv": [
+            {
+              "filename": "original_pixel_sample.csv",
+              "type": "csv",
+              "description": "Original pixel sample (no valid pixels were sampled).",
+              "size_bytes": 27,
+              "data_class": "original",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/original_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "derived_pixel_sample.csv",
+              "type": "csv",
+              "description": "Derived pixel sample (no valid pixels).",
+              "size_bytes": 27,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/derived_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "timeseries.csv",
+              "type": "csv",
+              "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+              "size_bytes": 35313,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/timeseries.csv",
+              "metadata": {
+                "rows": 229,
+                "complete": true
+              }
+            },
+            {
+              "filename": "grid_statistics.csv",
+              "type": "csv",
+              "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+              "size_bytes": 63032,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/grid_statistics.csv",
+              "metadata": {
+                "cell_value": "area mean",
+                "snapshots": [
+                  "overall",
+                  "period_end",
+                  "period_start"
+                ]
+              }
+            },
+            {
+              "filename": "change_detection.csv",
+              "type": "csv",
+              "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+              "size_bytes": 1441,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/change_detection.csv",
+              "metadata": {
+                "units": "K",
+                "cells_compared": 99
+              }
+            }
+          ],
+          "geotiff": [],
+          "geojson": [
+            {
+              "filename": "study_area.geojson",
+              "type": "geojson",
+              "description": "Study-area boundary used for bbox 16.0000,-35.0000,33.0000,-22.0000 (user_bounding_box).",
+              "size_bytes": 872,
+              "data_class": "original",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/study_area.geojson",
+              "metadata": {}
+            }
+          ],
+          "json": [
+            {
+              "filename": "analysis_statistics.json",
+              "type": "json",
+              "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+              "size_bytes": 20076,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/analysis_statistics.json",
+              "metadata": {}
+            }
+          ]
+        },
+        "artifactManifestUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/manifest.json",
+        "artifactManifest": {
+          "counts": {
+            "total": 14,
+            "original": 2,
+            "derived": 12
+          },
+          "files": [
+            {
+              "filename": "analysis_result.json",
+              "type": "json",
+              "description": "Complete machine-readable analysis result including all statistics and artifact references.",
+              "size_bytes": 41584,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/analysis_result.json",
+              "metadata": {}
+            },
+            {
+              "filename": "analysis_statistics.json",
+              "type": "json",
+              "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+              "size_bytes": 20076,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/analysis_statistics.json",
+              "metadata": {}
+            },
+            {
+              "filename": "change_detection.csv",
+              "type": "csv",
+              "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+              "size_bytes": 1441,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/change_detection.csv",
+              "metadata": {
+                "units": "K",
+                "cells_compared": 99
+              }
+            },
+            {
+              "filename": "chart_annual_trend.png",
+              "type": "chart",
+              "description": "Annual aggregation of the retrieved observations with inter-annual variability.",
+              "size_bytes": 61269,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_annual_trend.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_distribution.png",
+              "type": "chart",
+              "description": "Distribution of grid-cell mean values across the study area.",
+              "size_bytes": 52727,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_distribution.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_monthly_climatology.png",
+              "type": "chart",
+              "description": "Monthly climatology computed from the retrieved observations, with inter-annual variability.",
+              "size_bytes": 51488,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_monthly_climatology.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_timeseries.png",
+              "type": "chart",
+              "description": "Time series of LST_Day_1km for bbox 16.0000,-35.0000,33.0000,-22.0000 with the least-squares trend.",
+              "size_bytes": 142527,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/chart_timeseries.png",
+              "metadata": {
+                "timestamps": 229,
+                "units": "degC"
+              }
+            },
+            {
+              "filename": "derived_pixel_sample.csv",
+              "type": "csv",
+              "description": "Derived pixel sample (no valid pixels).",
+              "size_bytes": 27,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/derived_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "final_answer.json",
+              "type": "json",
+              "description": "Final structured analysis result, including the grounded answer and artifact references.",
+              "size_bytes": 52357,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/final_answer.json",
+              "metadata": {}
+            },
+            {
+              "filename": "grid_statistics.csv",
+              "type": "csv",
+              "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+              "size_bytes": 63032,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/grid_statistics.csv",
+              "metadata": {
+                "cell_value": "area mean",
+                "snapshots": [
+                  "overall",
+                  "period_end",
+                  "period_start"
+                ]
+              }
+            },
+            {
+              "filename": "manifest.json",
+              "type": "json",
+              "description": "Complete artifact manifest for this analysis.",
+              "size_bytes": 6513,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/manifest.json",
+              "metadata": {}
+            },
+            {
+              "filename": "original_pixel_sample.csv",
+              "type": "csv",
+              "description": "Original pixel sample (no valid pixels were sampled).",
+              "size_bytes": 27,
+              "data_class": "original",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/original_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "study_area.geojson",
+              "type": "geojson",
+              "description": "Study-area boundary used for bbox 16.0000,-35.0000,33.0000,-22.0000 (user_bounding_box).",
+              "size_bytes": 872,
+              "data_class": "original",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/study_area.geojson",
+              "metadata": {}
+            },
+            {
+              "filename": "timeseries.csv",
+              "type": "csv",
+              "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+              "size_bytes": 35313,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/timeseries.csv",
+              "metadata": {
+                "rows": 229,
+                "complete": true
+              }
+            }
+          ],
+          "generated_at": "2026-12-03T04:33:20+00:00"
+        },
+        "sourceDatasets": [
+          {
+            "id": "modis_lst_day",
+            "datasetKey": "modis_lst_day",
+            "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "displayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "identifier": "MODIS/061/MOD11A2",
+            "band": "LST_Day_1km",
+            "units": "K",
+            "provider": "NASA LP DAAC / USGS",
+            "citation": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+            "description": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+            "dateRange": "2019-01-01 – 2023-12-31",
+            "spatialResolution": "1000 m",
+            "nativeResolutionM": 1000,
+            "temporalResolution": "8-day composite",
+            "accessedVia": "Google Earth Engine",
+            "provenance": "earth_engine"
+          }
+        ],
+        "tables": [
+          {
+            "id": "annual-stats-table",
+            "title": "Annual Summary Statistics",
+            "category": "derived",
+            "description": "Annual area-mean, median, dispersion, and observation counts.",
+            "datasetName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "columns": [
+              {
+                "key": "year",
+                "label": "Year",
+                "type": "number"
+              },
+              {
+                "key": "mean",
+                "label": "Mean",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "median",
+                "label": "Median",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "min",
+                "label": "Min",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "max",
+                "label": "Max",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "std",
+                "label": "Std Dev",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "count",
+                "label": "Observations",
+                "type": "number"
+              }
+            ],
+            "rows": [
+              {
+                "year": 2019,
+                "mean": 306.25494975537464,
+                "median": 307.88128384924335,
+                "min": 293.53238599045994,
+                "max": 318.39155748880165,
+                "std": 7.552757753057732,
+                "count": 46
+              },
+              {
+                "year": 2020,
+                "mean": 304.4622824632841,
+                "median": 305.6029691555287,
+                "min": 291.16335302329145,
+                "max": 314.75112647255645,
+                "std": 7.220822710094731,
+                "count": 46
+              },
+              {
+                "year": 2021,
+                "mean": 303.3324323079011,
+                "median": 304.84428053680404,
+                "min": 290.84347421438605,
+                "max": 313.8214528750884,
+                "std": 6.498718487809503,
+                "count": 46
+              },
+              {
+                "year": 2022,
+                "mean": 302.0387448685146,
+                "median": 303.5140745955217,
+                "min": 290.38431209581677,
+                "max": 310.6091844169315,
+                "std": 6.6644804721237,
+                "count": 45
+              },
+              {
+                "year": 2023,
+                "mean": 302.7981878049484,
+                "median": 303.67963136362545,
+                "min": 290.2709004581438,
+                "max": 314.30157911242446,
+                "std": 7.605422977673738,
+                "count": 46
+              }
+            ]
+          }
+        ],
+        "artifacts": [
+          {
+            "filename": "original_pixel_sample.csv",
+            "label": "Original pixel sample (no valid pixels were sampled).",
+            "description": "Original pixel sample (no valid pixels were sampled).",
+            "category": "source",
+            "dataClass": "original",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 27,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/original_pixel_sample.csv",
+            "metadata": {
+              "rows": 1,
+              "columns": [
+                "note"
+              ]
+            }
+          },
+          {
+            "filename": "derived_pixel_sample.csv",
+            "label": "Derived pixel sample (no valid pixels).",
+            "description": "Derived pixel sample (no valid pixels).",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 27,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/derived_pixel_sample.csv",
+            "metadata": {
+              "rows": 1,
+              "columns": [
+                "note"
+              ]
+            }
+          },
+          {
+            "filename": "timeseries.csv",
+            "label": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+            "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 35313,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/timeseries.csv",
+            "metadata": {
+              "rows": 229,
+              "complete": true
+            }
+          },
+          {
+            "filename": "grid_statistics.csv",
+            "label": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+            "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 63032,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/grid_statistics.csv",
+            "metadata": {
+              "cell_value": "area mean",
+              "snapshots": [
+                "overall",
+                "period_end",
+                "period_start"
+              ]
+            }
+          },
+          {
+            "filename": "change_detection.csv",
+            "label": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+            "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 1441,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/change_detection.csv",
+            "metadata": {
+              "units": "K",
+              "cells_compared": 99
+            }
+          },
+          {
+            "filename": "study_area.geojson",
+            "label": "Study-area boundary used for bbox 16.0000,-35.0000,33.0000,-22.0000 (user_bounding_box).",
+            "description": "Study-area boundary used for bbox 16.0000,-35.0000,33.0000,-22.0000 (user_bounding_box).",
+            "category": "source",
+            "dataClass": "original",
+            "group": "geojson",
+            "format": "geojson",
+            "sizeBytes": 872,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/study_area.geojson",
+            "metadata": {}
+          },
+          {
+            "filename": "analysis_statistics.json",
+            "label": "All deterministic analytical results for this analysis, as computed by the engine.",
+            "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "json",
+            "format": "json",
+            "sizeBytes": 20076,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/62ec43e447764d968cc15897f91a84d2/artifacts/analysis_statistics.json",
+            "metadata": {}
+          }
+        ],
+        "methodology": {
+          "datasetsSelected": [
+            {
+              "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+              "displayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+              "identifier": "MODIS/061/MOD11A2",
+              "rationale": "Rule-based planner: the variable was identified from explicit terminology in the question, and the dataset was chosen from the registry preference list for that variable.",
+              "coverage": "2019-01-01 – 2023-12-31",
+              "resolution": "1000 m"
+            }
+          ],
+          "variablesAnalysed": [
+            {
+              "name": "land surface temperature",
+              "symbol": "LST_Day_1km",
+              "unit": "K",
+              "description": "Daytime land surface temperature (radiometric skin temperature)."
+            }
+          ],
+          "processingSteps": [
+            {
+              "title": "Dataset selection from the verified registry (no LLM invention of dataset IDs or bands)."
+            },
+            {
+              "title": "Study-area resolution through administrative boundaries or user geometry."
+            },
+            {
+              "title": "Retrieval with dataset-specific quality masking at native resolution."
+            },
+            {
+              "title": "Preservation of source digital numbers alongside documented conversions."
+            },
+            {
+              "title": "Deterministic statistics, trend tests and spatial analysis in Python."
+            },
+            {
+              "title": "Map and chart rendering from the same computed results."
+            },
+            {
+              "title": "Language-model interpretation restricted to the computed numbers."
+            }
+          ],
+          "statisticalMethods": [
+            {
+              "name": "Quality Filtering (moderate)",
+              "explanation": "Quality filtering is applied to the imagery before any statistic is computed."
+            },
+            {
+              "name": "Spatial Grid Aggregation",
+              "explanation": "area mean of valid pixels at the dataset's native resolution"
+            }
+          ],
+          "calculations": [
+            {
+              "formula": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+              "description": "Values are stored as digital numbers in kelvin*0.02 and converted with value*0.02."
+            }
+          ],
+          "assumptions": [],
+          "limitations": [
+            "Radiometric land surface temperature, not air temperature.",
+            "Clear-sky 8-day composite: cloudy days are excluded, which biases means in cloud-prone seasons.",
+            "1 km pixels mix land cover types; urban heat islands are attenuated at this resolution.",
+            "Pixels flagged unreliable by the mandatory QA are excluded at strict quality level.",
+            "Reduction scale coarsened from 1,000 m to 1,549 m to keep the 2,399,367 km2 study area inside the 1,000,000-pixel reduction budget.",
+            "1 timestamps had no valid pixels after quality filtering and were excluded from all statistics rather than filled.",
+            "Grid-cell values are area means; they smooth sub-cell variability and cannot resolve features finer than the native resolution."
+          ],
+          "rawSections": [
+            {
+              "key": "pipeline",
+              "title": "Execution Pipeline",
+              "content": [
+                "1. Dataset selection from the verified registry (no LLM invention of dataset IDs or bands).",
+                "2. Study-area resolution through administrative boundaries or user geometry.",
+                "3. Retrieval with dataset-specific quality masking at native resolution.",
+                "4. Preservation of source digital numbers alongside documented conversions.",
+                "5. Deterministic statistics, trend tests and spatial analysis in Python.",
+                "6. Map and chart rendering from the same computed results.",
+                "7. Language-model interpretation restricted to the computed numbers."
+              ]
+            },
+            {
+              "key": "dataset",
+              "title": "Dataset Specification",
+              "content": {
+                "key": "modis_lst_day",
+                "ee_dataset_id": "MODIS/061/MOD11A2",
+                "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+                "provider": "NASA LP DAAC / USGS",
+                "citation": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+                "band": "LST_Day_1km",
+                "band_description": "Daytime land surface temperature (radiometric skin temperature).",
+                "native_resolution_m": 1000,
+                "temporal_resolution": "8-day composite"
+              }
+            },
+            {
+              "key": "conversion",
+              "title": "Unit & Scale Conversion",
+              "content": {
+                "raw_units": "K",
+                "scale_factor": 0.02,
+                "offset": 0,
+                "formula": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+                "note": "Values are stored as digital numbers in kelvin*0.02 and converted with value*0.02.",
+                "applied": "Applied once in the engine before any statistic, and recorded with every derived value."
+              }
+            },
+            {
+              "key": "quality_control",
+              "title": "Quality Control & Filtering",
+              "content": {
+                "strictness": "moderate",
+                "applied": true,
+                "rules": [
+                  {
+                    "band": "QC_Day",
+                    "bits": [
+                      0,
+                      1
+                    ],
+                    "accepted_values": [
+                      0,
+                      1
+                    ],
+                    "strictness": "moderate",
+                    "description": "MODIS MOD11A2 mandatory QA (QC_Day bits 0-1). 0 = produced, good quality; 1 = produced but unreliable; 2 = not produced due to clouds; 3 = not produced."
+                  }
+                ],
+                "note": "Quality filtering is applied to the imagery before any statistic is computed."
+              }
+            },
+            {
+              "key": "spatial_processing",
+              "title": "Spatial Processing & Grid",
+              "content": {
+                "study_area": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+                "boundary_source": "user_bounding_box",
+                "region_area_km2": 2399366.981,
+                "grid_cells": 110,
+                "grid_cells_with_data": 99,
+                "cell_values": "area mean of valid pixels at the dataset's native resolution",
+                "resampling": "none inside a cell; cells are aggregation units, not resampled rasters",
+                "resolution_preserved": true
+              }
+            },
+            {
+              "key": "temporal_processing",
+              "title": "Temporal Aggregation",
+              "content": {
+                "requested_period": [
+                  "2019-01-01",
+                  "2023-12-31"
+                ],
+                "used_period": [
+                  "2019-01-01",
+                  "2023-12-31"
+                ],
+                "timestamps_used": 229,
+                "aggregation": "area mean per timestamp, then requested statistics",
+                "gap_handling": "missing timestamps are excluded, never interpolated or filled"
+              }
+            },
+            {
+              "key": "statistics",
+              "title": "Descriptive Statistics",
+              "content": {
+                "descriptive": "count, mean, median, standard deviation, min, max, percentiles, IQR",
+                "confidence_interval": "95% interval of the mean using the normal approximation"
+              }
+            },
+            {
+              "key": "trend",
+              "title": "Trend Analysis",
+              "content": {
+                "method": "mann_kendall_on_harmonic_residuals",
+                "mann_kendall": "two-sided Mann-Kendall with tie and lag-1 autocorrelation correction, applied to the residuals of the harmonic fit rather than the raw seasonal series",
+                "seasonal_adjustment": "annual and semi-annual harmonics fitted by least squares and removed before the trend test and Sen's slope, so the result describes multi-year change rather than the annual cycle",
+                "sens_slope": "median of pairwise slopes, per step and per year",
+                "linear_trend": "ordinary least squares against decimal year, reported for interpretability",
+                "change_point": "Pettitt test when at least 6 observations exist"
+              }
+            },
+            {
+              "key": "visualisation",
+              "title": "Visualisation & Cartography",
+              "content": {
+                "outputs": [
+                  "charts",
+                  "statistics"
+                ],
+                "map_basis": "the analysis grid computed by the engine, not a separate visualisation pipeline",
+                "chart_basis": "the same series and statistics returned in this payload"
+              }
+            },
+            {
+              "key": "comparison_regions",
+              "title": "Comparison Regions",
+              "content": 0
+            },
+            {
+              "key": "provenance",
+              "title": "Data Provenance",
+              "content": "earth_engine"
+            },
+            {
+              "key": "synthetic_data",
+              "title": "Synthetic Data Notice",
+              "content": false
+            },
+            {
+              "key": "interpretation",
+              "title": "Interpretation & Grounding",
+              "content": {
+                "source": "deterministic",
+                "methodology_summary": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (MODIS/061/MOD11A2) band LST_Day_1km was retrieved from Google Earth Engine for bbox 16.0000,-35.0000,33.0000,-22.0000 between 2019-01-01 and 2023-12-31. The product's documented scale factor (0.02) and offset (0.0) were applied once, before any statistic, and the source digital numbers were preserved alongside the converted values. Quality filtering used moderate rules (QC_Day). Spatial statistics are area means over a regular grid at the product's native resolution; no resampling, interpolation or gap filling was applied. Trends use Mann-Kendall with a tie and autocorrelation correction, Sen's slope, and an ordinary least squares slope for interpretation.",
+                "grounding_check": {
+                  "numbers_checked": 64,
+                  "unverified_numbers": [],
+                  "grounded": true,
+                  "allowed_display_offsets": [
+                    0,
+                    -273.15
+                  ],
+                  "note": "Each number in the answer must equal a computed value, or a correct rounding of one at the precision stated in the answer, allowing only the documented display conversions. Values that merely happen to be close are reported as unverified."
+                },
+                "llm_used": false
+              }
+            }
+          ]
+        },
+        "statistics": {
+          "descriptive": {
+            "units": "K",
+            "dataset": "modis_lst_day",
+            "band": "LST_Day_1km",
+            "temporal": {
+              "description": "Statistics over the area-mean time series (one value per observation timestamp).",
+              "count": 229,
+              "mean": 303.7849,
+              "median": 305.2743,
+              "std": 7.2136,
+              "min": 290.2709,
+              "max": 318.3916,
+              "range": 28.1207,
+              "p05": 291.8358,
+              "p25": 297.112,
+              "p75": 309.573,
+              "p95": 314.1915,
+              "iqr": 12.461,
+              "skewness": -0.2196,
+              "standard_error": 0.4767,
+              "mean_ci95": [
+                302.8506,
+                304.7192
+              ],
+              "first_timestamp": "2019-01-01",
+              "last_timestamp": "2023-12-27",
+              "timestamps": 229,
+              "total_pixels_observed": 183499007
+            },
+            "spatial": {
+              "description": "Statistics over the analysis grid: one mean value per grid cell for the overall period.",
+              "grid_cells_reported": 99,
+              "count": 99,
+              "mean": 303.2041,
+              "median": 303.1965,
+              "std": 3.656,
+              "min": 296.6569,
+              "max": 311.1298,
+              "range": 14.473,
+              "p05": 297.582,
+              "p25": 300.0061,
+              "p75": 306.0021,
+              "p95": 308.6939,
+              "iqr": 5.996,
+              "skewness": -0.0111,
+              "standard_error": 0.3674,
+              "mean_ci95": [
+                302.4839,
+                303.9243
+              ],
+              "cell_size_km": 147.97,
+              "coverage": {
+                "grid_cells_total": 110,
+                "grid_cells_with_valid_data": 99,
+                "fraction_with_valid_data": 0.9,
+                "note": "Grid cells without valid data (cloud, quality flags, outside the product footprint) are excluded from statistics rather than filled."
+              }
+            }
+          },
+          "trend": {
+            "available": true,
+            "units": "K",
+            "observations": 229,
+            "mann_kendall": {
+              "available": true,
+              "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+              "n": 229,
+              "s_statistic": -11764,
+              "tau": -0.45062437753773077,
+              "z": -5.085749912117245,
+              "p_value": 3.661763043678173e-7,
+              "variance_s": 1343008.6666666667,
+              "variance_s_autocorrelation_corrected": 5349660.1526289135,
+              "lag1_autocorrelation": 0.6066629760638741,
+              "direction": "decreasing",
+              "verdict": "significant at the 99% confidence level (p < 0.01)",
+              "significant_at_95": true,
+              "significant_at_99": true
+            },
+            "trend_method": "mann_kendall_on_harmonic_residuals",
+            "seasonality": {
+              "handled": true,
+              "method": "Least-squares fit of annual and semi-annual harmonics (intercept plus cos/sin at 1 and 2 cycles per year); residuals retain the trend and are tested separately.",
+              "annual_amplitude": 9.52549054458603,
+              "semiannual_amplitude": 2.1714442030871512,
+              "variance_explained_by_seasonality": 0.9218930647117476,
+              "note": "The record is sub-annual, so the annual and semi-annual harmonics were fitted and removed. The Mann-Kendall test and Sen's slope are computed on the residuals, so they describe the long-term change rather than the seasonal cycle."
+            },
+            "unseasonal_mann_kendall": {
+              "available": true,
+              "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+              "n": 229,
+              "s_statistic": -2888,
+              "tau": -0.11062590975254731,
+              "z": -0.4317374395196264,
+              "p_value": 0.6659322530572007,
+              "variance_s": 1343008.6666666667,
+              "variance_s_autocorrelation_corrected": 44715093.64958134,
+              "lag1_autocorrelation": 0.9552147176130511,
+              "direction": "decreasing",
+              "verdict": "not statistically significant at the 95% level (p >= 0.05)",
+              "significant_at_95": false,
+              "significant_at_99": false,
+              "note": "Reported for comparison only. This test was run on the raw seasonal series, so a non-significant result here does not contradict the seasonal analysis."
+            },
+            "sens_slope": {
+              "available": true,
+              "estimator": "Sen's slope (median of pairwise slopes)",
+              "slope_per_step": -0.9077698000308946,
+              "slope_per_year": -0.9077698000308946,
+              "slope_ci95_per_step": [
+                -1.050752081521373,
+                -0.7607060060160543
+              ],
+              "slope_ci95_per_year": [
+                -1.050752081521373,
+                -0.7607060060160543
+              ],
+              "time_axis": "decimal years",
+              "n": 229,
+              "basis": "seasonally adjusted residuals",
+              "units": "K/year",
+              "note": "Absolute change is measured on the seasonally adjusted series; add the seasonal climatology back for absolute values."
+            },
+            "linear_trend": {
+              "available": true,
+              "method": "ordinary least squares of the observation value against decimal year",
+              "slope_per_year": -0.7233617562760392,
+              "intercept": 1766.0514102828538,
+              "units": "K/year",
+              "n": 229,
+              "r_squared": 0.021070994905745155,
+              "std_error_per_year": 0.3272470142275556,
+              "p_value": 0.02707424492831108,
+              "slope_ci95_per_year": [
+                -1.3681920209176615,
+                -0.07853149163441697
+              ],
+              "note": "The linear trend assumes independent residuals; it is reported alongside the non-parametric tests."
+            },
+            "change_point": {
+              "available": true,
+              "test": "Pettitt change-point test (non-parametric, rank based)",
+              "change_index": 100,
+              "change_point": "2021-03-06",
+              "u_statistic": 1703,
+              "p_value": 0.47256886316349606,
+              "significant_at_95": false,
+              "mean_before": 305.583451645654,
+              "mean_after": 302.3657508603241,
+              "verdict": "no significant change point detected at the 95% level"
+            },
+            "annual_means": [
+              {
+                "year": 2019,
+                "mean": 306.25494975537464,
+                "median": 307.88128384924335,
+                "std": 7.552757753057732,
+                "min": 293.53238599045994,
+                "max": 318.39155748880165,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2020,
+                "mean": 304.4622824632841,
+                "median": 305.6029691555287,
+                "std": 7.220822710094731,
+                "min": 291.16335302329145,
+                "max": 314.75112647255645,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2021,
+                "mean": 303.3324323079011,
+                "median": 304.84428053680404,
+                "std": 6.498718487809503,
+                "min": 290.84347421438605,
+                "max": 313.8214528750884,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2022,
+                "mean": 302.0387448685146,
+                "median": 303.5140745955217,
+                "std": 6.6644804721237,
+                "min": 290.38431209581677,
+                "max": 310.6091844169315,
+                "count": 45,
+                "months_observed": 12
+              },
+              {
+                "year": 2023,
+                "mean": 302.7981878049484,
+                "median": 303.67963136362545,
+                "std": 7.605422977673738,
+                "min": 290.2709004581438,
+                "max": 314.30157911242446,
+                "count": 46,
+                "months_observed": 12
+              }
+            ],
+            "assumptions": [
+              "Mann-Kendall tests a monotonic trend without assuming normality.",
+              "The variance is corrected for ties and for lag-1 autocorrelation.",
+              "Sen's slope is the median of pairwise slopes and is robust to outliers.",
+              "Ordinary least squares is reported for interpretability, not as the primary test.",
+              "The sampling interval is 8 days; serial correlation is expected and is accounted for."
+            ],
+            "first_vs_last_year": {
+              "first_year": 2019,
+              "first_year_mean": 306.2549,
+              "last_year": 2023,
+              "last_year_mean": 302.7982,
+              "absolute_change": -3.4568,
+              "years_apart": 4,
+              "units": "K"
+            }
+          },
+          "change": {
+            "available": true,
+            "method": "Per grid cell, the mean of all valid observations in the first calendar year is subtracted from the mean in the last calendar year. No interpolation or gap filling is applied.",
+            "units": "K",
+            "start_period": {
+              "start": "2019-01-01",
+              "end": "2019-12-31"
+            },
+            "end_period": {
+              "start": "2023-01-01",
+              "end": "2023-12-31"
+            },
+            "cells_compared": 99,
+            "cells_increasing": 0,
+            "cells_decreasing": 99,
+            "summary": {
+              "count": 99,
+              "mean": -3.4212,
+              "median": -3.217,
+              "std": 0.8405,
+              "min": -5.8497,
+              "max": -1.7856,
+              "range": 4.0641,
+              "p05": -4.9017,
+              "p25": -4.0072,
+              "p75": -2.8815,
+              "p95": -2.0887,
+              "iqr": 1.1258,
+              "skewness": -0.4519,
+              "standard_error": 0.0845
+            },
+            "largest_increases": [
+              {
+                "cell_id": "r004c010",
+                "latitude": -29.15,
+                "longitude": 32.227273,
+                "start_value": 300.6173,
+                "end_value": 298.8317,
+                "change": -1.7856,
+                "percent_change": -0.59,
+                "units": "K"
+              },
+              {
+                "cell_id": "r009c006",
+                "latitude": -22.65,
+                "longitude": 26.045455,
+                "start_value": 307.0691,
+                "end_value": 305.2669,
+                "change": -1.8022,
+                "percent_change": -0.59,
+                "units": "K"
+              },
+              {
+                "cell_id": "r009c004",
+                "latitude": -22.65,
+                "longitude": 22.954545,
+                "start_value": 308.5078,
+                "end_value": 306.5918,
+                "change": -1.9161,
+                "percent_change": -0.62,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c009",
+                "latitude": -31.75,
+                "longitude": 30.681818,
+                "start_value": 300.1124,
+                "end_value": 298.1932,
+                "change": -1.9192,
+                "percent_change": -0.64,
+                "units": "K"
+              },
+              {
+                "cell_id": "r009c007",
+                "latitude": -22.65,
+                "longitude": 27.590909,
+                "start_value": 307.6898,
+                "end_value": 305.7032,
+                "change": -1.9866,
+                "percent_change": -0.65,
+                "units": "K"
+              },
+              {
+                "cell_id": "r000c001",
+                "latitude": -34.35,
+                "longitude": 18.318182,
+                "start_value": 298.0144,
+                "end_value": 295.9144,
+                "change": -2.1,
+                "percent_change": -0.7,
+                "units": "K"
+              },
+              {
+                "cell_id": "r009c005",
+                "latitude": -22.65,
+                "longitude": 24.5,
+                "start_value": 307.9929,
+                "end_value": 305.8705,
+                "change": -2.1225,
+                "percent_change": -0.69,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c009",
+                "latitude": -30.45,
+                "longitude": 30.681818,
+                "start_value": 299.7805,
+                "end_value": 297.4257,
+                "change": -2.3548,
+                "percent_change": -0.79,
+                "units": "K"
+              },
+              {
+                "cell_id": "r008c002",
+                "latitude": -23.95,
+                "longitude": 19.863636,
+                "start_value": 310.066,
+                "end_value": 307.6571,
+                "change": -2.4089,
+                "percent_change": -0.78,
+                "units": "K"
+              },
+              {
+                "cell_id": "r006c007",
+                "latitude": -26.55,
+                "longitude": 27.590909,
+                "start_value": 302.8157,
+                "end_value": 300.3077,
+                "change": -2.508,
+                "percent_change": -0.83,
+                "units": "K"
+              }
+            ],
+            "largest_decreases": [
+              {
+                "cell_id": "r002c006",
+                "latitude": -31.75,
+                "longitude": 26.045455,
+                "start_value": 303.1083,
+                "end_value": 297.2587,
+                "change": -5.8497,
+                "percent_change": -1.93,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c005",
+                "latitude": -31.75,
+                "longitude": 24.5,
+                "start_value": 303.8937,
+                "end_value": 298.2564,
+                "change": -5.6373,
+                "percent_change": -1.86,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c007",
+                "latitude": -31.75,
+                "longitude": 27.590909,
+                "start_value": 301.4112,
+                "end_value": 296.3526,
+                "change": -5.0587,
+                "percent_change": -1.68,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c005",
+                "latitude": -30.45,
+                "longitude": 24.5,
+                "start_value": 305.996,
+                "end_value": 300.9882,
+                "change": -5.0078,
+                "percent_change": -1.64,
+                "units": "K"
+              },
+              {
+                "cell_id": "r001c007",
+                "latitude": -33.05,
+                "longitude": 27.590909,
+                "start_value": 301.07,
+                "end_value": 296.1516,
+                "change": -4.9184,
+                "percent_change": -1.63,
+                "units": "K"
+              },
+              {
+                "cell_id": "r001c006",
+                "latitude": -33.05,
+                "longitude": 26.045455,
+                "start_value": 301.9631,
+                "end_value": 297.0633,
+                "change": -4.8998,
+                "percent_change": -1.62,
+                "units": "K"
+              },
+              {
+                "cell_id": "r004c007",
+                "latitude": -29.15,
+                "longitude": 27.590909,
+                "start_value": 301.1151,
+                "end_value": 296.3349,
+                "change": -4.7802,
+                "percent_change": -1.59,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c006",
+                "latitude": -30.45,
+                "longitude": 26.045455,
+                "start_value": 303.3361,
+                "end_value": 298.723,
+                "change": -4.6131,
+                "percent_change": -1.52,
+                "units": "K"
+              },
+              {
+                "cell_id": "r004c004",
+                "latitude": -29.15,
+                "longitude": 22.954545,
+                "start_value": 308.4064,
+                "end_value": 303.8096,
+                "change": -4.5969,
+                "percent_change": -1.49,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c004",
+                "latitude": -31.75,
+                "longitude": 22.954545,
+                "start_value": 305.3417,
+                "end_value": 300.7753,
+                "change": -4.5664,
+                "percent_change": -1.5,
+                "units": "K"
+              }
+            ],
+            "spatial_path": "change_detection.csv"
+          },
+          "anomaly": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'anomaly' for this question."
+          },
+          "ranking": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'zonal_ranking' for this question."
+          },
+          "hotspot": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'hotspot_ranking' for this question."
+          },
+          "distribution": {
+            "available": true,
+            "units": "K",
+            "histogram": [
+              {
+                "bin_start": 296.6569,
+                "bin_end": 298.1041,
+                "count": 8
+              },
+              {
+                "bin_start": 298.1041,
+                "bin_end": 299.5514,
+                "count": 12
+              },
+              {
+                "bin_start": 299.5514,
+                "bin_end": 300.9987,
+                "count": 13
+              },
+              {
+                "bin_start": 300.9987,
+                "bin_end": 302.446,
+                "count": 7
+              },
+              {
+                "bin_start": 302.446,
+                "bin_end": 303.8933,
+                "count": 15
+              },
+              {
+                "bin_start": 303.8933,
+                "bin_end": 305.3406,
+                "count": 10
+              },
+              {
+                "bin_start": 305.3406,
+                "bin_end": 306.7879,
+                "count": 16
+              },
+              {
+                "bin_start": 306.7879,
+                "bin_end": 308.2352,
+                "count": 10
+              },
+              {
+                "bin_start": 308.2352,
+                "bin_end": 309.6825,
+                "count": 5
+              },
+              {
+                "bin_start": 309.6825,
+                "bin_end": 311.1298,
+                "count": 3
+              }
+            ],
+            "statistics": {
+              "count": 99,
+              "mean": 303.2041,
+              "median": 303.1965,
+              "std": 3.656,
+              "min": 296.6569,
+              "max": 311.1298,
+              "range": 14.473,
+              "p05": 297.582,
+              "p25": 300.0061,
+              "p75": 306.0021,
+              "p95": 308.6939,
+              "iqr": 5.996,
+              "skewness": -0.0111,
+              "standard_error": 0.3674
+            }
+          },
+          "monthly_climatology": [
+            {
+              "month": 1,
+              "month_name": "January",
+              "mean": 310.61757794623145,
+              "median": 310.26151152539603,
+              "std": 2.3876941852728963,
+              "min": 307.2943129369982,
+              "max": 314.4873438064837,
+              "count": 20
+            },
+            {
+              "month": 2,
+              "month_name": "February",
+              "mean": 308.00981962317184,
+              "median": 307.4601385407956,
+              "std": 1.9833301649234107,
+              "min": 305.2211020408374,
+              "max": 311.75186650925156,
+              "count": 20
+            },
+            {
+              "month": 3,
+              "month_name": "March",
+              "mean": 304.81539882766,
+              "median": 304.9385809253905,
+              "std": 2.3661768196955038,
+              "min": 300.60765912919385,
+              "max": 308.80106653252994,
+              "count": 20
+            },
+            {
+              "month": 4,
+              "month_name": "April",
+              "mean": 301.0449783303683,
+              "median": 301.14762335277237,
+              "std": 1.8582461722830288,
+              "min": 297.11201904140063,
+              "max": 305.20333356573065,
+              "count": 16
+            },
+            {
+              "month": 5,
+              "month_name": "May",
+              "mean": 296.95375491108433,
+              "median": 296.80676919492055,
+              "std": 2.3680263690145504,
+              "min": 292.0569712547799,
+              "max": 301.3727438805648,
+              "count": 19
+            },
+            {
+              "month": 6,
+              "month_name": "June",
+              "mean": 293.0771748807249,
+              "median": 293.201224628683,
+              "std": 1.7026573696831648,
+              "min": 290.38431209581677,
+              "max": 296.62721251606246,
+              "count": 20
+            },
+            {
+              "month": 7,
+              "month_name": "July",
+              "mean": 293.41256829242496,
+              "median": 293.13786439477826,
+              "std": 2.164644880340157,
+              "min": 290.2709004581438,
+              "max": 296.93139509669106,
+              "count": 20
+            },
+            {
+              "month": 8,
+              "month_name": "August",
+              "mean": 298.3418831641451,
+              "median": 297.73487386717824,
+              "std": 2.3127403340290815,
+              "min": 294.90865397942247,
+              "max": 302.97974414252195,
+              "count": 20
+            },
+            {
+              "month": 9,
+              "month_name": "September",
+              "mean": 305.93858927441295,
+              "median": 306.0843846208204,
+              "std": 2.4467664753514757,
+              "min": 300.75687410717876,
+              "max": 309.5953113356131,
+              "count": 20
+            },
+            {
+              "month": 10,
+              "month_name": "October",
+              "mean": 311.0463462908349,
+              "median": 310.760658003659,
+              "std": 2.5993501901990186,
+              "min": 307.8111513774662,
+              "max": 315.5360106439887,
+              "count": 15
+            },
+            {
+              "month": 11,
+              "month_name": "November",
+              "mean": 312.3695264372286,
+              "median": 312.5319437946576,
+              "std": 2.8380668287874737,
+              "min": 306.9904169277828,
+              "max": 318.39155748880165,
+              "count": 19
+            },
+            {
+              "month": 12,
+              "month_name": "December",
+              "mean": 311.14636464453747,
+              "median": 311.4077584412069,
+              "std": 2.284465022518438,
+              "min": 307.5258225405076,
+              "max": 315.1078325909486,
+              "count": 20
+            }
+          ],
+          "annual_aggregation": [
+            {
+              "year": 2019,
+              "mean": 306.25494975537464,
+              "median": 307.88128384924335,
+              "std": 7.552757753057732,
+              "min": 293.53238599045994,
+              "max": 318.39155748880165,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2020,
+              "mean": 304.4622824632841,
+              "median": 305.6029691555287,
+              "std": 7.220822710094731,
+              "min": 291.16335302329145,
+              "max": 314.75112647255645,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2021,
+              "mean": 303.3324323079011,
+              "median": 304.84428053680404,
+              "std": 6.498718487809503,
+              "min": 290.84347421438605,
+              "max": 313.8214528750884,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2022,
+              "mean": 302.0387448685146,
+              "median": 303.5140745955217,
+              "std": 6.6644804721237,
+              "min": 290.38431209581677,
+              "max": 310.6091844169315,
+              "count": 45,
+              "months_observed": 12
+            },
+            {
+              "year": 2023,
+              "mean": 302.7981878049484,
+              "median": 303.67963136362545,
+              "std": 7.605422977673738,
+              "min": 290.2709004581438,
+              "max": 314.30157911242446,
+              "count": 46,
+              "months_observed": 12
+            }
+          ],
+          "monthly_precipitation_totals": [],
+          "class_composition": {
+            "available": false,
+            "reason": "modis_lst_day is a continuous variable, so class composition does not apply."
+          },
+          "class_change": {
+            "available": false,
+            "reason": "modis_lst_day is a continuous variable, so class change does not apply."
+          },
+          "regional_comparison": null,
+          "retrieval": {
+            "dataset_id": "MODIS/061/MOD11A2",
+            "dataset_key": "modis_lst_day",
+            "band": "LST_Day_1km",
+            "units": "K",
+            "requested_start": "2019-01-01",
+            "requested_end": "2023-12-31",
+            "used_start": "2019-01-01",
+            "used_end": "2023-12-31",
+            "date_notes": [
+              "Reduction scale coarsened from 1,000 m to 1,549 m to keep the 2,399,367 km2 study area inside the 1,000,000-pixel reduction budget."
+            ],
+            "native_scale_m": 1000,
+            "analysis_scale_m": 1548.9890191583834,
+            "tile_scale": 8,
+            "scale_factor": 0.02,
+            "offset": 0,
+            "value_conversion": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+            "quality_level": "moderate",
+            "grid_cells": 110,
+            "region": {
+              "label": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+              "source": "user_bounding_box",
+              "admin_level": null,
+              "admin_name": null,
+              "country": null,
+              "area_km2": 2399366.981,
+              "bounds": {
+                "west": 16,
+                "south": -35,
+                "east": 33,
+                "north": -22
+              },
+              "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                  [
+                    [
+                      16,
+                      -35
+                    ],
+                    [
+                      33,
+                      -35
+                    ],
+                    [
+                      33,
+                      -22
+                    ],
+                    [
+                      16,
+                      -22
+                    ],
+                    [
+                      16,
+                      -35
+                    ]
+                  ]
+                ]
+              },
+              "notes": []
+            },
+            "spatial_resolution_preserved": true,
+            "scenes_available": 230,
+            "scenes_without_valid_pixels": 1,
+            "snapshots": {
+              "overall": {
+                "start": "2019-01-01",
+                "end": "2023-12-31"
+              },
+              "period_start": {
+                "start": "2019-01-01",
+                "end": "2019-12-31"
+              },
+              "period_end": {
+                "start": "2023-01-01",
+                "end": "2023-12-31"
+              }
+            },
+            "per_cell_trend": {
+              "available": false,
+              "reason": "per-cell trend for MODIS/061/MOD11A2 failed: EEException: ImageCollection.reduce: Need 2 bands for Reducer.linearFit, <ImageCollection> has 1."
+            },
+            "pixel_sample": {
+              "requested": false,
+              "returned": 0
+            },
+            "attempts": [
+              {
+                "quality_level": "moderate",
+                "timestamps": 229
+              }
+            ],
+            "observations": {
+              "timestamps": 229,
+              "grid_cells_with_data": 99,
+              "sampled_pixels": 0,
+              "missing_timestamps": 1
+            },
+            "quality_detail": {
+              "strictness": "moderate",
+              "applied": true,
+              "rules": [
+                {
+                  "band": "QC_Day",
+                  "bits": [
+                    0,
+                    1
+                  ],
+                  "accepted_values": [
+                    0,
+                    1
+                  ],
+                  "strictness": "moderate",
+                  "description": "MODIS MOD11A2 mandatory QA (QC_Day bits 0-1). 0 = produced, good quality; 1 = produced but unreliable; 2 = not produced due to clouds; 3 = not produced."
+                }
+              ],
+              "note": "Quality filtering is applied to the imagery before any statistic is computed."
+            },
+            "notes": []
+          }
+        },
+        "trend": {
+          "available": true,
+          "trend_method": "mann_kendall_on_harmonic_residuals",
+          "seasonality": "[object Object]",
+          "units": "K",
+          "observations": 229,
+          "sampleCount": 229,
+          "mann_kendall": {
+            "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+            "n": 229,
+            "s": -11764,
+            "s_statistic": -11764,
+            "z": -5.085749912117245,
+            "p_value": 3.661763043678173e-7,
+            "trend": "decreasing",
+            "direction": "decreasing",
+            "verdict": "significant at the 99% confidence level (p < 0.01)",
+            "significant_at_95": true,
+            "significant_at_99": true,
+            "lag1_autocorrelation": 0.6066629760638741,
+            "tau": -0.45062437753773077
+          },
+          "sens_slope": {
+            "slope_per_year": -0.9077698000308946,
+            "slope_ci95_per_year": [
+              -1.050752081521373,
+              -0.7607060060160543
+            ]
+          },
+          "linear_trend": {
+            "slope_per_year": -0.7233617562760392
+          }
+        },
+        "provenance": "earth_engine",
+        "confidence": 0.75,
+        "grounding": {
+          "numbers_checked": 64,
+          "unverified_numbers": [],
+          "grounded": true,
+          "note": "Each number in the answer must equal a computed value, or a correct rounding of one at the precision stated in the answer, allowing only the documented display conversions. Values that merely happen to be close are reported as unverified."
+        },
+        "studyArea": {
+          "label": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+          "source": "user_bounding_box",
+          "area_km2": 2399366.981,
+          "bounds": {
+            "west": 16,
+            "south": -35,
+            "east": 33,
+            "north": -22
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  16,
+                  -35
+                ],
+                [
+                  33,
+                  -35
+                ],
+                [
+                  33,
+                  -22
+                ],
+                [
+                  16,
+                  -22
+                ],
+                [
+                  16,
+                  -35
+                ]
+              ]
+            ]
+          }
+        },
+        "completedAt": "2026-12-03T04:33:20+00:00",
+        "agentIterations": 12,
+        "toolLog": [
+          {
+            "step": 1,
+            "tool": "resolve_region",
+            "parameters": {
+              "label": "bbox 16.0000,-35.0000,33.0000,-22.0000",
+              "source": "user_bounding_box",
+              "area_km2": 2399366.981
+            },
+            "ok": true
+          },
+          {
+            "step": 2,
+            "tool": "get_dataset_metadata",
+            "parameters": {
+              "dataset_key": "modis_lst_day"
+            },
+            "ok": true,
+            "detail": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (MODIS/061/MOD11A2), band LST_Day_1km"
+          },
+          {
+            "step": 3,
+            "tool": "retrieve_dataset",
+            "parameters": {
+              "dataset_key": "modis_lst_day",
+              "band": "LST_Day_1km",
+              "start_date": "2019-01-01",
+              "end_date": "2023-12-31",
+              "quality_level": "moderate",
+              "grid_cells": 110
+            },
+            "ok": true,
+            "detail": "229 valid timestamps retrieved"
+          },
+          {
+            "step": 4,
+            "tool": "calculate_statistics",
+            "parameters": {
+              "operation": "statistics"
+            },
+            "ok": true
+          },
+          {
+            "step": 5,
+            "tool": "calculate_trend",
+            "parameters": {
+              "operation": "trend"
+            },
+            "ok": true
+          },
+          {
+            "step": 6,
+            "tool": "detect_change",
+            "parameters": {
+              "operation": "change_detection"
+            },
+            "ok": true
+          },
+          {
+            "step": 7,
+            "tool": "generate_time_series",
+            "parameters": {
+              "operation": "monthly_climatology"
+            },
+            "ok": true
+          },
+          {
+            "step": 8,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_timeseries.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 9,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_monthly_climatology.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 10,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_annual_trend.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 11,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_distribution.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 12,
+            "tool": "get_results",
+            "parameters": {
+              "sections": [
+                "change",
+                "distribution",
+                "trend"
+              ]
+            },
+            "ok": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "turn-1796272496979-p0er",
+      "kind": "chat",
+      "query": "Can you create a separate chart that says heat trend over south Africa over the last 5 years then I want to see the major cities being plot on the graph?",
+      "createdAt": "2026-12-03T04:34:56.979Z",
+      "submissionOptions": {
+        "outputs": [
+          "maps",
+          "charts",
+          "csv",
+          "statistics"
+        ],
+        "studyAreaMode": "location",
+        "location": {
+          "name": "South Africa",
+          "country": null,
+          "admin_level": null,
+          "region_id": null
+        },
+        "hasManualOverrides": false
+      },
+      "assistantReply": "To create the chart with major South African cities, please confirm which cities you’d like included (e.g., Johannesburg, Cape Town, Durban, Pretoria, Bloemfontein) and the buffer radius (km) around each city for the temperature extraction."
+    },
+    {
+      "id": "turn-1796272510752-rw50",
+      "kind": "analysis",
+      "query": "Include Johannesburg, Cape Town, Durban, Pretoria, Port Elizabeth with a 20 km radius.",
+      "createdAt": "2026-12-03T04:35:10.752Z",
+      "submissionOptions": {
+        "studyAreaMode": "bounding_box",
+        "startDate": "2019-01-01",
+        "endDate": "2023-12-31",
+        "outputs": [
+          "charts",
+          "statistics"
+        ],
+        "datasetKey": "modis_lst_day",
+        "band": "LST_Day_1km",
+        "qualityLevel": "moderate",
+        "studyAreaDisplayLabel": "Johannesburg, South Africa",
+        "boundingBox": {
+          "west": 27.9,
+          "south": -26.35,
+          "east": 28.15,
+          "north": -26.1
+        }
+      },
+      "assistantReply": "Extract 8‑day MODIS Terra day LST (band LST_Day_1km) for 20 km buffers around major South African cities and compute Sen's slope trend (°C/year) for 2019‑01‑01 to 2023‑12‑31.",
+      "analysisId": "d6c3e1f366ea4fd7a638c94934e6e5e3",
+      "provenance": "earth_engine",
+      "result": {
+        "analysisId": "d6c3e1f366ea4fd7a638c94934e6e5e3",
+        "status": "completed",
+        "title": "What is the land‑surface temperature trend (Sen's slope) for each major ",
+        "query": "What is the land‑surface temperature trend (Sen's slope) for each major South African city (Johannesburg, Cape Town, Durban, Pretoria, Port Elizabeth) using a 20 km radius buffer?",
+        "summary": "I analysed MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (band LST_Day_1km, K) for bbox 27.9000,-26.3500,28.1500,-26.1000 over 2019-01-01 to 2023-12-31, using the 8-day composite record at 1000 m native resolution with moderate quality filtering. 229 valid observation timestamps were retrieved and 110 of 110 analysis grid cells contained valid data.\n\nThe area-mean value over the study area is 27.05 degC (median 28.50 degC), ranging from 14.82 degC to 41.43 degC across observations, with a standard deviation of 5.98 degC. The 95% confidence interval of the mean is 26.27 degC to 27.82 degC.\n\nTrend: the record is sub-annual, so the annual cycle was removed with a harmonic fit (annual amplitude 7.34 degC). The Mann-Kendall test on the seasonally adjusted residuals gives S = -6,844.0, tau = -0.262 and p = 0.0000, so the trend is significant at the 99% confidence level (p < 0.01). Sen's slope is -0.6139 degC (difference)/year, and the least-squares slope is -0.3943 degC (difference)/year (R2 = 0.009). For reference, testing the raw seasonal series instead gives p = 0.6736, which is why the seasonal correction matters. A Pettitt change-point test found no significant change point at the 95% level (strongest candidate 2020-03-21).\n\nChange between 2019-01-01 and 2023-01-01: 0 of 110 grid cells increased and 110 decreased, with a mean change of -2.079 degC (difference) and a range from -2.663 degC (difference) to -1.461 degC (difference). The largest increase is -1.461 degC (difference) at -26.3386 N, 28.0125 E (cell r000c004). The largest decrease is -2.663 degC (difference) at -26.2705 N, 27.9625 E.\n\nLand-cover change could not be quantified: modis_lst_day is a continuous variable, so class change does not apply.\n\nMethod note: Absolute values converted from kelvin to degrees Celsius for readability.",
+        "keyFindings": [
+          "Area-mean value over the study area (bbox 27.9000,-26.3500,28.1500,-26.1000): 27.048 degC",
+          "Trend in the area-mean series (Sen's slope) (bbox 27.9000,-26.3500,28.1500,-26.1000): -0.6139 degC (difference)/year",
+          "Largest per-cell increase between the first and last year (-26.338636, 28.0125): -1.461 degC (difference)"
+        ],
+        "keyFindingItems": [
+          {
+            "finding": "Area-mean value over the study area",
+            "value": 27.048,
+            "units": "degC",
+            "location": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+            "evidence": "statistics.temporal.mean (area mean of the quality-masked time series)"
+          },
+          {
+            "finding": "Trend in the area-mean series (Sen's slope)",
+            "value": -0.6139,
+            "units": "degC (difference)/year",
+            "location": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+            "evidence": "trend.mann_kendall.p_value=1.810234713442854e-05; significant_at_95=True; trend.sens_slope.slope_per_year"
+          },
+          {
+            "finding": "Largest per-cell increase between the first and last year",
+            "value": -1.461,
+            "units": "degC (difference)",
+            "location": "-26.338636, 28.0125",
+            "evidence": "change.largest_increases[0]"
+          }
+        ],
+        "measurements": [
+          {
+            "label": "Area-mean value over the study area",
+            "value": 27.048,
+            "unit": "degC",
+            "context": "bbox 27.9000,-26.3500,28.1500,-26.1000"
+          },
+          {
+            "label": "Trend in the area-mean series (Sen's slope)",
+            "value": -0.6139,
+            "unit": "degC (difference)/year",
+            "context": "bbox 27.9000,-26.3500,28.1500,-26.1000"
+          },
+          {
+            "label": "Largest per-cell increase between the first and last year",
+            "value": -1.461,
+            "unit": "degC (difference)",
+            "context": "-26.338636, 28.0125"
+          },
+          {
+            "label": "Temporal Area Mean",
+            "value": 300.1975,
+            "unit": "K",
+            "uncertainty": "95% CI: 299.4227–300.9724",
+            "context": "229 timestamps"
+          },
+          {
+            "label": "Temporal Min / Max",
+            "value": "287.9726 – 314.5837",
+            "unit": "K",
+            "context": "2019-01-01 to 2023-12-27"
+          },
+          {
+            "label": "Spatial Grid Mean",
+            "value": 300.1866,
+            "unit": "K",
+            "context": "110 grid cells"
+          }
+        ],
+        "geographicalObservations": [
+          {
+            "region": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+            "observation": "Study area covering 693.227 km² (user_bounding_box).",
+            "magnitude": "110 grid cells"
+          }
+        ],
+        "uncertaintyAndLimitations": [
+          "Radiometric land surface temperature, not air temperature.",
+          "Clear-sky 8-day composite: cloudy days are excluded, which biases means in cloud-prone seasons.",
+          "1 km pixels mix land cover types; urban heat islands are attenuated at this resolution.",
+          "Pixels flagged unreliable by the mandatory QA are excluded at strict quality level.",
+          "1 timestamps had no valid pixels after quality filtering and were excluded from all statistics rather than filled.",
+          "Grid-cell values are area means; they smooth sub-cell variability and cannot resolve features finer than the native resolution."
+        ],
+        "followUpSuggestions": [],
+        "maps": [
+          {
+            "id": "spatial-grid-map",
+            "title": "land surface temperature — bbox 27.9000,-26.3500,28.1500,-26.1000",
+            "description": "Interactive geospatial grid built from downloads.geojson.",
+            "dataset": "MODIS/061/MOD11A2",
+            "datasetDisplayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "variable": "LST_Day_1km",
+            "units": "K",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "spatialResolution": "1000 m",
+            "center": [
+              28.025,
+              -26.225
+            ],
+            "zoom": 9,
+            "bounds": [
+              [
+                27.9,
+                -26.35
+              ],
+              [
+                28.15,
+                -26.1
+              ]
+            ],
+            "legend": {
+              "title": "LST_Day_1km",
+              "min": 298.468,
+              "max": 302.4387,
+              "unit": "K",
+              "stops": [
+                {
+                  "color": "#2563eb"
+                },
+                {
+                  "color": "#16a34a"
+                },
+                {
+                  "color": "#eab308"
+                },
+                {
+                  "color": "#dc2626"
+                }
+              ]
+            },
+            "layers": [
+              {
+                "id": "study-area-boundary",
+                "name": "Study Area Boundary",
+                "type": "boundary",
+                "visible": true,
+                "opacity": 0.9,
+                "url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/study_area.geojson"
+              }
+            ]
+          }
+        ],
+        "charts": [
+          {
+            "id": "annual-aggregation",
+            "title": "Annual Aggregation",
+            "subtitle": "Yearly area-mean, minimum, and maximum across observed timestamps",
+            "type": "line",
+            "xKey": "year",
+            "xLabel": "Year",
+            "yLabel": "K",
+            "unit": "K",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "mean",
+                "name": "Annual Mean",
+                "color": "#2563eb",
+                "unit": "K"
+              },
+              {
+                "key": "max",
+                "name": "Maximum",
+                "color": "#dc2626",
+                "unit": "K"
+              },
+              {
+                "key": "min",
+                "name": "Minimum",
+                "color": "#0f766e",
+                "unit": "K"
+              }
+            ],
+            "data": [
+              {
+                "year": 2019,
+                "mean": 301.85785669492094,
+                "max": 314.58370741494355,
+                "min": 291.61058688173404
+              },
+              {
+                "year": 2020,
+                "mean": 300.4740715472112,
+                "max": 312.24626985791326,
+                "min": 289.1629968091319
+              },
+              {
+                "year": 2021,
+                "mean": 300.1796580300086,
+                "max": 309.464269189134,
+                "min": 288.3067310885791
+              },
+              {
+                "year": 2022,
+                "mean": 298.7348890096004,
+                "max": 308.674629139486,
+                "min": 287.9726036465443
+              },
+              {
+                "year": 2023,
+                "mean": 299.70946571095294,
+                "max": 311.83383238589687,
+                "min": 288.869421392987
+              }
+            ]
+          },
+          {
+            "id": "monthly-climatology",
+            "title": "Monthly Climatology",
+            "subtitle": "Seasonal cycle averaged across the observation period",
+            "type": "composed",
+            "xKey": "month_name",
+            "xLabel": "Month",
+            "yLabel": "K",
+            "unit": "K",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "mean",
+                "name": "Monthly Mean",
+                "type": "line",
+                "color": "#2563eb",
+                "unit": "K"
+              },
+              {
+                "key": "median",
+                "name": "Median",
+                "type": "line",
+                "color": "#0f766e",
+                "unit": "K"
+              }
+            ],
+            "data": [
+              {
+                "month_name": "Jan",
+                "mean": 304.5057613986481,
+                "median": 304.8951886025971
+              },
+              {
+                "month_name": "Feb",
+                "mean": 302.91595505356133,
+                "median": 303.2159698709487
+              },
+              {
+                "month_name": "Mar",
+                "mean": 301.1339044666491,
+                "median": 301.27022523109724
+              },
+              {
+                "month_name": "Apr",
+                "mean": 297.74159899768205,
+                "median": 297.5340309225181
+              },
+              {
+                "month_name": "May",
+                "mean": 294.2963506095225,
+                "median": 294.5286814289198
+              },
+              {
+                "month_name": "Jun",
+                "mean": 290.95349455058647,
+                "median": 290.7246682460427
+              },
+              {
+                "month_name": "Jul",
+                "mean": 291.83362210597323,
+                "median": 291.6353170748296
+              },
+              {
+                "month_name": "Aug",
+                "mean": 297.38051091866413,
+                "median": 297.5357941181471
+              },
+              {
+                "month_name": "Sep",
+                "mean": 304.1076098185796,
+                "median": 303.71457971786594
+              },
+              {
+                "month_name": "Oct",
+                "mean": 307.69447004032736,
+                "median": 306.43582387313614
+              },
+              {
+                "month_name": "Nov",
+                "mean": 306.3816497895974,
+                "median": 306.7934334990166
+              },
+              {
+                "month_name": "Dec",
+                "mean": 304.82282941249946,
+                "median": 304.0608250171233
+              }
+            ]
+          },
+          {
+            "id": "spatial-distribution",
+            "title": "Spatial Value Distribution",
+            "subtitle": "Frequency distribution across analysis grid cells",
+            "type": "distribution",
+            "xKey": "bin",
+            "xLabel": "K",
+            "yLabel": "Grid cells",
+            "unit": "cells",
+            "sourceDataset": "MODIS/061/MOD11A2",
+            "observationPeriod": "2019-01-01 – 2023-12-31",
+            "series": [
+              {
+                "key": "count",
+                "name": "Grid Cell Count",
+                "color": "#2563eb",
+                "unit": "cells"
+              }
+            ],
+            "data": [
+              {
+                "bin": "298.468–298.8289",
+                "count": 5
+              },
+              {
+                "bin": "298.8289–299.1899",
+                "count": 6
+              },
+              {
+                "bin": "299.1899–299.5509",
+                "count": 8
+              },
+              {
+                "bin": "299.5509–299.9118",
+                "count": 26
+              },
+              {
+                "bin": "299.9118–300.2728",
+                "count": 23
+              },
+              {
+                "bin": "300.2728–300.6338",
+                "count": 12
+              },
+              {
+                "bin": "300.6338–300.9948",
+                "count": 10
+              },
+              {
+                "bin": "300.9948–301.3557",
+                "count": 12
+              },
+              {
+                "bin": "301.3557–301.7167",
+                "count": 4
+              },
+              {
+                "bin": "301.7167–302.0777",
+                "count": 2
+              },
+              {
+                "bin": "302.0777–302.4387",
+                "count": 2
+              }
+            ]
+          }
+        ],
+        "staticMaps": [],
+        "staticCharts": [
+          {
+            "filename": "chart_timeseries.png",
+            "type": "chart",
+            "description": "Time series of LST_Day_1km for bbox 27.9000,-26.3500,28.1500,-26.1000 with the least-squares trend.",
+            "size_bytes": 150151,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_timeseries.png",
+            "metadata": {
+              "timestamps": 229,
+              "units": "degC"
+            }
+          },
+          {
+            "filename": "chart_monthly_climatology.png",
+            "type": "chart",
+            "description": "Monthly climatology computed from the retrieved observations, with inter-annual variability.",
+            "size_bytes": 50410,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_monthly_climatology.png",
+            "metadata": {}
+          },
+          {
+            "filename": "chart_annual_trend.png",
+            "type": "chart",
+            "description": "Annual aggregation of the retrieved observations with inter-annual variability.",
+            "size_bytes": 61010,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_annual_trend.png",
+            "metadata": {}
+          },
+          {
+            "filename": "chart_distribution.png",
+            "type": "chart",
+            "description": "Distribution of grid-cell mean values across the study area.",
+            "size_bytes": 49630,
+            "data_class": "derived",
+            "media_type": "image/png",
+            "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_distribution.png",
+            "metadata": {}
+          }
+        ],
+        "downloads": {
+          "csv": [
+            {
+              "filename": "original_pixel_sample.csv",
+              "type": "csv",
+              "description": "Original pixel sample (no valid pixels were sampled).",
+              "size_bytes": 27,
+              "data_class": "original",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/original_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "derived_pixel_sample.csv",
+              "type": "csv",
+              "description": "Derived pixel sample (no valid pixels).",
+              "size_bytes": 27,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/derived_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "timeseries.csv",
+              "type": "csv",
+              "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+              "size_bytes": 34875,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/timeseries.csv",
+              "metadata": {
+                "rows": 229,
+                "complete": true
+              }
+            },
+            {
+              "filename": "grid_statistics.csv",
+              "type": "csv",
+              "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+              "size_bytes": 66644,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/grid_statistics.csv",
+              "metadata": {
+                "cell_value": "area mean",
+                "snapshots": [
+                  "overall",
+                  "period_end",
+                  "period_start"
+                ]
+              }
+            },
+            {
+              "filename": "change_detection.csv",
+              "type": "csv",
+              "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+              "size_bytes": 1496,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/change_detection.csv",
+              "metadata": {
+                "units": "K",
+                "cells_compared": 110
+              }
+            }
+          ],
+          "geotiff": [],
+          "geojson": [
+            {
+              "filename": "study_area.geojson",
+              "type": "geojson",
+              "description": "Study-area boundary used for bbox 27.9000,-26.3500,28.1500,-26.1000 (user_bounding_box).",
+              "size_bytes": 873,
+              "data_class": "original",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/study_area.geojson",
+              "metadata": {}
+            }
+          ],
+          "json": [
+            {
+              "filename": "analysis_statistics.json",
+              "type": "json",
+              "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+              "size_bytes": 20216,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_statistics.json",
+              "metadata": {}
+            }
+          ]
+        },
+        "artifactManifestUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/manifest.json",
+        "artifactManifest": {
+          "counts": {
+            "total": 14,
+            "original": 2,
+            "derived": 12
+          },
+          "files": [
+            {
+              "filename": "analysis_result.json",
+              "type": "json",
+              "description": "Complete machine-readable analysis result including all statistics and artifact references.",
+              "size_bytes": 41481,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_result.json",
+              "metadata": {}
+            },
+            {
+              "filename": "analysis_statistics.json",
+              "type": "json",
+              "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+              "size_bytes": 20216,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_statistics.json",
+              "metadata": {}
+            },
+            {
+              "filename": "change_detection.csv",
+              "type": "csv",
+              "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+              "size_bytes": 1496,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/change_detection.csv",
+              "metadata": {
+                "units": "K",
+                "cells_compared": 110
+              }
+            },
+            {
+              "filename": "chart_annual_trend.png",
+              "type": "chart",
+              "description": "Annual aggregation of the retrieved observations with inter-annual variability.",
+              "size_bytes": 61010,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_annual_trend.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_distribution.png",
+              "type": "chart",
+              "description": "Distribution of grid-cell mean values across the study area.",
+              "size_bytes": 49630,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_distribution.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_monthly_climatology.png",
+              "type": "chart",
+              "description": "Monthly climatology computed from the retrieved observations, with inter-annual variability.",
+              "size_bytes": 50410,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_monthly_climatology.png",
+              "metadata": {}
+            },
+            {
+              "filename": "chart_timeseries.png",
+              "type": "chart",
+              "description": "Time series of LST_Day_1km for bbox 27.9000,-26.3500,28.1500,-26.1000 with the least-squares trend.",
+              "size_bytes": 150151,
+              "data_class": "derived",
+              "media_type": "image/png",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_timeseries.png",
+              "metadata": {
+                "timestamps": 229,
+                "units": "degC"
+              }
+            },
+            {
+              "filename": "derived_pixel_sample.csv",
+              "type": "csv",
+              "description": "Derived pixel sample (no valid pixels).",
+              "size_bytes": 27,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/derived_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "final_answer.json",
+              "type": "json",
+              "description": "Final structured analysis result, including the grounded answer and artifact references.",
+              "size_bytes": 52260,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/final_answer.json",
+              "metadata": {}
+            },
+            {
+              "filename": "grid_statistics.csv",
+              "type": "csv",
+              "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+              "size_bytes": 66644,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/grid_statistics.csv",
+              "metadata": {
+                "cell_value": "area mean",
+                "snapshots": [
+                  "overall",
+                  "period_end",
+                  "period_start"
+                ]
+              }
+            },
+            {
+              "filename": "manifest.json",
+              "type": "json",
+              "description": "Complete artifact manifest for this analysis.",
+              "size_bytes": 6514,
+              "data_class": "derived",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/manifest.json",
+              "metadata": {}
+            },
+            {
+              "filename": "original_pixel_sample.csv",
+              "type": "csv",
+              "description": "Original pixel sample (no valid pixels were sampled).",
+              "size_bytes": 27,
+              "data_class": "original",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/original_pixel_sample.csv",
+              "metadata": {
+                "rows": 1,
+                "columns": [
+                  "note"
+                ]
+              }
+            },
+            {
+              "filename": "study_area.geojson",
+              "type": "geojson",
+              "description": "Study-area boundary used for bbox 27.9000,-26.3500,28.1500,-26.1000 (user_bounding_box).",
+              "size_bytes": 873,
+              "data_class": "original",
+              "media_type": "application/json",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/study_area.geojson",
+              "metadata": {}
+            },
+            {
+              "filename": "timeseries.csv",
+              "type": "csv",
+              "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+              "size_bytes": 34875,
+              "data_class": "derived",
+              "media_type": "text/csv",
+              "download_url": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/timeseries.csv",
+              "metadata": {
+                "rows": 229,
+                "complete": true
+              }
+            }
+          ],
+          "generated_at": "2026-12-03T04:35:44+00:00"
+        },
+        "sourceDatasets": [
+          {
+            "id": "modis_lst_day",
+            "datasetKey": "modis_lst_day",
+            "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "displayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "identifier": "MODIS/061/MOD11A2",
+            "band": "LST_Day_1km",
+            "units": "K",
+            "provider": "NASA LP DAAC / USGS",
+            "citation": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+            "description": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+            "dateRange": "2019-01-01 – 2023-12-31",
+            "spatialResolution": "1000 m",
+            "nativeResolutionM": 1000,
+            "temporalResolution": "8-day composite",
+            "accessedVia": "Google Earth Engine",
+            "provenance": "earth_engine"
+          }
+        ],
+        "tables": [
+          {
+            "id": "annual-stats-table",
+            "title": "Annual Summary Statistics",
+            "category": "derived",
+            "description": "Annual area-mean, median, dispersion, and observation counts.",
+            "datasetName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+            "columns": [
+              {
+                "key": "year",
+                "label": "Year",
+                "type": "number"
+              },
+              {
+                "key": "mean",
+                "label": "Mean",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "median",
+                "label": "Median",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "min",
+                "label": "Min",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "max",
+                "label": "Max",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "std",
+                "label": "Std Dev",
+                "unit": "K",
+                "type": "number"
+              },
+              {
+                "key": "count",
+                "label": "Observations",
+                "type": "number"
+              }
+            ],
+            "rows": [
+              {
+                "year": 2019,
+                "mean": 301.85785669492094,
+                "median": 302.84567165622184,
+                "min": 291.61058688173404,
+                "max": 314.58370741494355,
+                "std": 6.020745442240112,
+                "count": 46
+              },
+              {
+                "year": 2020,
+                "mean": 300.4740715472112,
+                "median": 301.9174838047847,
+                "min": 289.1629968091319,
+                "max": 312.24626985791326,
+                "std": 6.066561454256433,
+                "count": 46
+              },
+              {
+                "year": 2021,
+                "mean": 300.1796580300086,
+                "median": 301.74056005538694,
+                "min": 288.3067310885791,
+                "max": 309.464269189134,
+                "std": 5.454488747234276,
+                "count": 46
+              },
+              {
+                "year": 2022,
+                "mean": 298.7348890096004,
+                "median": 301.10412023045296,
+                "min": 287.9726036465443,
+                "max": 308.674629139486,
+                "std": 5.53283592840219,
+                "count": 45
+              },
+              {
+                "year": 2023,
+                "mean": 299.70946571095294,
+                "median": 301.0914078927235,
+                "min": 288.869421392987,
+                "max": 311.83383238589687,
+                "std": 6.582897465356666,
+                "count": 46
+              }
+            ]
+          }
+        ],
+        "artifacts": [
+          {
+            "filename": "original_pixel_sample.csv",
+            "label": "Original pixel sample (no valid pixels were sampled).",
+            "description": "Original pixel sample (no valid pixels were sampled).",
+            "category": "source",
+            "dataClass": "original",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 27,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/original_pixel_sample.csv",
+            "metadata": {
+              "rows": 1,
+              "columns": [
+                "note"
+              ]
+            }
+          },
+          {
+            "filename": "derived_pixel_sample.csv",
+            "label": "Derived pixel sample (no valid pixels).",
+            "description": "Derived pixel sample (no valid pixels).",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 27,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/derived_pixel_sample.csv",
+            "metadata": {
+              "rows": 1,
+              "columns": [
+                "note"
+              ]
+            }
+          },
+          {
+            "filename": "timeseries.csv",
+            "label": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+            "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 34875,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/timeseries.csv",
+            "metadata": {
+              "rows": 229,
+              "complete": true
+            }
+          },
+          {
+            "filename": "grid_statistics.csv",
+            "label": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+            "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 66644,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/grid_statistics.csv",
+            "metadata": {
+              "cell_value": "area mean",
+              "snapshots": [
+                "overall",
+                "period_end",
+                "period_start"
+              ]
+            }
+          },
+          {
+            "filename": "change_detection.csv",
+            "label": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+            "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "csv",
+            "format": "csv",
+            "sizeBytes": 1496,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/change_detection.csv",
+            "metadata": {
+              "units": "K",
+              "cells_compared": 110
+            }
+          },
+          {
+            "filename": "study_area.geojson",
+            "label": "Study-area boundary used for bbox 27.9000,-26.3500,28.1500,-26.1000 (user_bounding_box).",
+            "description": "Study-area boundary used for bbox 27.9000,-26.3500,28.1500,-26.1000 (user_bounding_box).",
+            "category": "source",
+            "dataClass": "original",
+            "group": "geojson",
+            "format": "geojson",
+            "sizeBytes": 873,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/study_area.geojson",
+            "metadata": {}
+          },
+          {
+            "filename": "analysis_statistics.json",
+            "label": "All deterministic analytical results for this analysis, as computed by the engine.",
+            "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+            "category": "derived",
+            "dataClass": "derived",
+            "group": "json",
+            "format": "json",
+            "sizeBytes": 20216,
+            "downloadUrl": "https://lumens-9vsn.onrender.com/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_statistics.json",
+            "metadata": {}
+          }
+        ],
+        "methodology": {
+          "datasetsSelected": [
+            {
+              "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+              "displayName": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+              "identifier": "MODIS/061/MOD11A2",
+              "rationale": "Rule-based planner: the variable was identified from explicit terminology in the question, and the dataset was chosen from the registry preference list for that variable.",
+              "coverage": "2019-01-01 – 2023-12-31",
+              "resolution": "1000 m"
+            }
+          ],
+          "variablesAnalysed": [
+            {
+              "name": "land surface temperature",
+              "symbol": "LST_Day_1km",
+              "unit": "K",
+              "description": "Daytime land surface temperature (radiometric skin temperature)."
+            }
+          ],
+          "processingSteps": [
+            {
+              "title": "Dataset selection from the verified registry (no LLM invention of dataset IDs or bands)."
+            },
+            {
+              "title": "Study-area resolution through administrative boundaries or user geometry."
+            },
+            {
+              "title": "Retrieval with dataset-specific quality masking at native resolution."
+            },
+            {
+              "title": "Preservation of source digital numbers alongside documented conversions."
+            },
+            {
+              "title": "Deterministic statistics, trend tests and spatial analysis in Python."
+            },
+            {
+              "title": "Map and chart rendering from the same computed results."
+            },
+            {
+              "title": "Language-model interpretation restricted to the computed numbers."
+            }
+          ],
+          "statisticalMethods": [
+            {
+              "name": "Quality Filtering (moderate)",
+              "explanation": "Quality filtering is applied to the imagery before any statistic is computed."
+            },
+            {
+              "name": "Spatial Grid Aggregation",
+              "explanation": "area mean of valid pixels at the dataset's native resolution"
+            }
+          ],
+          "calculations": [
+            {
+              "formula": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+              "description": "Values are stored as digital numbers in kelvin*0.02 and converted with value*0.02."
+            }
+          ],
+          "assumptions": [],
+          "limitations": [
+            "Radiometric land surface temperature, not air temperature.",
+            "Clear-sky 8-day composite: cloudy days are excluded, which biases means in cloud-prone seasons.",
+            "1 km pixels mix land cover types; urban heat islands are attenuated at this resolution.",
+            "Pixels flagged unreliable by the mandatory QA are excluded at strict quality level.",
+            "1 timestamps had no valid pixels after quality filtering and were excluded from all statistics rather than filled.",
+            "Grid-cell values are area means; they smooth sub-cell variability and cannot resolve features finer than the native resolution."
+          ],
+          "rawSections": [
+            {
+              "key": "pipeline",
+              "title": "Execution Pipeline",
+              "content": [
+                "1. Dataset selection from the verified registry (no LLM invention of dataset IDs or bands).",
+                "2. Study-area resolution through administrative boundaries or user geometry.",
+                "3. Retrieval with dataset-specific quality masking at native resolution.",
+                "4. Preservation of source digital numbers alongside documented conversions.",
+                "5. Deterministic statistics, trend tests and spatial analysis in Python.",
+                "6. Map and chart rendering from the same computed results.",
+                "7. Language-model interpretation restricted to the computed numbers."
+              ]
+            },
+            {
+              "key": "dataset",
+              "title": "Dataset Specification",
+              "content": {
+                "key": "modis_lst_day",
+                "ee_dataset_id": "MODIS/061/MOD11A2",
+                "name": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061)",
+                "provider": "NASA LP DAAC / USGS",
+                "citation": "Wan, Z., Hook, S., Hulley, G. (2015). MOD11A2 MODIS/Terra Land Surface Temperature/Emissivity 8-Day L3 Global 1km SIN Grid V061. NASA EOSDIS LP DAAC. https://doi.org/10.5067/MODIS/MOD11A2.061",
+                "band": "LST_Day_1km",
+                "band_description": "Daytime land surface temperature (radiometric skin temperature).",
+                "native_resolution_m": 1000,
+                "temporal_resolution": "8-day composite"
+              }
+            },
+            {
+              "key": "conversion",
+              "title": "Unit & Scale Conversion",
+              "content": {
+                "raw_units": "K",
+                "scale_factor": 0.02,
+                "offset": 0,
+                "formula": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+                "note": "Values are stored as digital numbers in kelvin*0.02 and converted with value*0.02.",
+                "applied": "Applied once in the engine before any statistic, and recorded with every derived value."
+              }
+            },
+            {
+              "key": "quality_control",
+              "title": "Quality Control & Filtering",
+              "content": {
+                "strictness": "moderate",
+                "applied": true,
+                "rules": [
+                  {
+                    "band": "QC_Day",
+                    "bits": [
+                      0,
+                      1
+                    ],
+                    "accepted_values": [
+                      0,
+                      1
+                    ],
+                    "strictness": "moderate",
+                    "description": "MODIS MOD11A2 mandatory QA (QC_Day bits 0-1). 0 = produced, good quality; 1 = produced but unreliable; 2 = not produced due to clouds; 3 = not produced."
+                  }
+                ],
+                "note": "Quality filtering is applied to the imagery before any statistic is computed."
+              }
+            },
+            {
+              "key": "spatial_processing",
+              "title": "Spatial Processing & Grid",
+              "content": {
+                "study_area": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+                "boundary_source": "user_bounding_box",
+                "region_area_km2": 693.227,
+                "grid_cells": 110,
+                "grid_cells_with_data": 110,
+                "cell_values": "area mean of valid pixels at the dataset's native resolution",
+                "resampling": "none inside a cell; cells are aggregation units, not resampled rasters",
+                "resolution_preserved": true
+              }
+            },
+            {
+              "key": "temporal_processing",
+              "title": "Temporal Aggregation",
+              "content": {
+                "requested_period": [
+                  "2019-01-01",
+                  "2023-12-31"
+                ],
+                "used_period": [
+                  "2019-01-01",
+                  "2023-12-31"
+                ],
+                "timestamps_used": 229,
+                "aggregation": "area mean per timestamp, then requested statistics",
+                "gap_handling": "missing timestamps are excluded, never interpolated or filled"
+              }
+            },
+            {
+              "key": "statistics",
+              "title": "Descriptive Statistics",
+              "content": {
+                "descriptive": "count, mean, median, standard deviation, min, max, percentiles, IQR",
+                "confidence_interval": "95% interval of the mean using the normal approximation"
+              }
+            },
+            {
+              "key": "trend",
+              "title": "Trend Analysis",
+              "content": {
+                "method": "mann_kendall_on_harmonic_residuals",
+                "mann_kendall": "two-sided Mann-Kendall with tie and lag-1 autocorrelation correction, applied to the residuals of the harmonic fit rather than the raw seasonal series",
+                "seasonal_adjustment": "annual and semi-annual harmonics fitted by least squares and removed before the trend test and Sen's slope, so the result describes multi-year change rather than the annual cycle",
+                "sens_slope": "median of pairwise slopes, per step and per year",
+                "linear_trend": "ordinary least squares against decimal year, reported for interpretability",
+                "change_point": "Pettitt test when at least 6 observations exist"
+              }
+            },
+            {
+              "key": "visualisation",
+              "title": "Visualisation & Cartography",
+              "content": {
+                "outputs": [
+                  "charts",
+                  "statistics"
+                ],
+                "map_basis": "the analysis grid computed by the engine, not a separate visualisation pipeline",
+                "chart_basis": "the same series and statistics returned in this payload"
+              }
+            },
+            {
+              "key": "comparison_regions",
+              "title": "Comparison Regions",
+              "content": 0
+            },
+            {
+              "key": "provenance",
+              "title": "Data Provenance",
+              "content": "earth_engine"
+            },
+            {
+              "key": "synthetic_data",
+              "title": "Synthetic Data Notice",
+              "content": false
+            },
+            {
+              "key": "interpretation",
+              "title": "Interpretation & Grounding",
+              "content": {
+                "source": "deterministic",
+                "methodology_summary": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (MODIS/061/MOD11A2) band LST_Day_1km was retrieved from Google Earth Engine for bbox 27.9000,-26.3500,28.1500,-26.1000 between 2019-01-01 and 2023-12-31. The product's documented scale factor (0.02) and offset (0.0) were applied once, before any statistic, and the source digital numbers were preserved alongside the converted values. Quality filtering used moderate rules (QC_Day). Spatial statistics are area means over a regular grid at the product's native resolution; no resampling, interpolation or gap filling was applied. Trends use Mann-Kendall with a tie and autocorrelation correction, Sen's slope, and an ordinary least squares slope for interpretation.",
+                "grounding_check": {
+                  "numbers_checked": 64,
+                  "unverified_numbers": [],
+                  "grounded": true,
+                  "allowed_display_offsets": [
+                    0,
+                    -273.15
+                  ],
+                  "note": "Each number in the answer must equal a computed value, or a correct rounding of one at the precision stated in the answer, allowing only the documented display conversions. Values that merely happen to be close are reported as unverified."
+                },
+                "llm_used": false
+              }
+            }
+          ]
+        },
+        "statistics": {
+          "descriptive": {
+            "units": "K",
+            "dataset": "modis_lst_day",
+            "band": "LST_Day_1km",
+            "temporal": {
+              "description": "Statistics over the area-mean time series (one value per observation timestamp).",
+              "count": 229,
+              "mean": 300.1975,
+              "median": 301.6508,
+              "std": 5.9827,
+              "min": 287.9726,
+              "max": 314.5837,
+              "range": 26.6111,
+              "p05": 289.8112,
+              "p25": 295.6105,
+              "p75": 304.3608,
+              "p95": 309.3997,
+              "iqr": 8.7503,
+              "skewness": -0.2042,
+              "standard_error": 0.3953,
+              "mean_ci95": [
+                299.4227,
+                300.9724
+              ],
+              "first_timestamp": "2019-01-01",
+              "last_timestamp": "2023-12-27",
+              "timestamps": 229,
+              "total_pixels_observed": 170110
+            },
+            "spatial": {
+              "description": "Statistics over the analysis grid: one mean value per grid cell for the overall period.",
+              "grid_cells_reported": 110,
+              "count": 110,
+              "mean": 300.1866,
+              "median": 300.1008,
+              "std": 0.7856,
+              "min": 298.468,
+              "max": 302.4387,
+              "range": 3.9707,
+              "p05": 298.9311,
+              "p25": 299.7326,
+              "p75": 300.7102,
+              "p95": 301.5665,
+              "iqr": 0.9776,
+              "skewness": 0.3232,
+              "standard_error": 0.0749,
+              "mean_ci95": [
+                300.0398,
+                300.3335
+              ],
+              "cell_size_km": 2.51,
+              "coverage": {
+                "grid_cells_total": 110,
+                "grid_cells_with_valid_data": 110,
+                "fraction_with_valid_data": 1,
+                "note": "Grid cells without valid data (cloud, quality flags, outside the product footprint) are excluded from statistics rather than filled."
+              }
+            }
+          },
+          "trend": {
+            "available": true,
+            "units": "K",
+            "observations": 229,
+            "mann_kendall": {
+              "available": true,
+              "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+              "n": 229,
+              "s_statistic": -6844,
+              "tau": -0.26216195510610585,
+              "z": -4.287096740701172,
+              "p_value": 0.00001810234713442854,
+              "variance_s": 1343008.6666666667,
+              "variance_s_autocorrelation_corrected": 2547806.918315196,
+              "lag1_autocorrelation": 0.313770501056614,
+              "direction": "decreasing",
+              "verdict": "significant at the 99% confidence level (p < 0.01)",
+              "significant_at_95": true,
+              "significant_at_99": true
+            },
+            "trend_method": "mann_kendall_on_harmonic_residuals",
+            "seasonality": {
+              "handled": true,
+              "method": "Least-squares fit of annual and semi-annual harmonics (intercept plus cos/sin at 1 and 2 cycles per year); residuals retain the trend and are tested separately.",
+              "annual_amplitude": 7.34065636362143,
+              "semiannual_amplitude": 2.688654144553397,
+              "variance_explained_by_seasonality": 0.8527840249104608,
+              "note": "The record is sub-annual, so the annual and semi-annual harmonics were fitted and removed. The Mann-Kendall test and Sen's slope are computed on the residuals, so they describe the long-term change rather than the seasonal cycle."
+            },
+            "unseasonal_mann_kendall": {
+              "available": true,
+              "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+              "n": 229,
+              "s_statistic": -1888,
+              "tau": -0.07232053933961541,
+              "z": -0.4212398179962665,
+              "p_value": 0.6735799712322292,
+              "variance_s": 1343008.6666666667,
+              "variance_s_autocorrelation_corrected": 20067116.289430894,
+              "lag1_autocorrelation": 0.8865361460331745,
+              "direction": "decreasing",
+              "verdict": "not statistically significant at the 95% level (p >= 0.05)",
+              "significant_at_95": false,
+              "significant_at_99": false,
+              "note": "Reported for comparison only. This test was run on the raw seasonal series, so a non-significant result here does not contradict the seasonal analysis."
+            },
+            "sens_slope": {
+              "available": true,
+              "estimator": "Sen's slope (median of pairwise slopes)",
+              "slope_per_step": -0.613882095776893,
+              "slope_per_year": -0.613882095776893,
+              "slope_ci95_per_step": [
+                -0.8067892320766391,
+                -0.42184509034141393
+              ],
+              "slope_ci95_per_year": [
+                -0.8067892320766391,
+                -0.42184509034141393
+              ],
+              "time_axis": "decimal years",
+              "n": 229,
+              "basis": "seasonally adjusted residuals",
+              "units": "K/year",
+              "note": "Absolute change is measured on the seasonally adjusted series; add the seasonal climatology back for absolute values."
+            },
+            "linear_trend": {
+              "available": true,
+              "method": "ordinary least squares of the observation value against decimal year",
+              "slope_per_year": -0.3943031726361837,
+              "intercept": 1097.2763462891694,
+              "units": "K/year",
+              "n": 229,
+              "r_squared": 0.009102101765468551,
+              "std_error_per_year": 0.2730618027629656,
+              "p_value": 0.1487369877446021,
+              "slope_ci95_per_year": [
+                -0.9323631300502582,
+                0.14375678477789072
+              ],
+              "note": "The linear trend assumes independent residuals; it is reported alongside the non-parametric tests."
+            },
+            "change_point": {
+              "available": true,
+              "test": "Pettitt change-point test (non-parametric, rank based)",
+              "change_index": 56,
+              "change_point": "2020-03-21",
+              "u_statistic": 1301,
+              "p_value": 0.8617043649714796,
+              "significant_at_95": false,
+              "mean_before": 302.3207425213399,
+              "mean_after": 299.493930656616,
+              "verdict": "no significant change point detected at the 95% level"
+            },
+            "annual_means": [
+              {
+                "year": 2019,
+                "mean": 301.85785669492094,
+                "median": 302.84567165622184,
+                "std": 6.020745442240112,
+                "min": 291.61058688173404,
+                "max": 314.58370741494355,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2020,
+                "mean": 300.4740715472112,
+                "median": 301.9174838047847,
+                "std": 6.066561454256433,
+                "min": 289.1629968091319,
+                "max": 312.24626985791326,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2021,
+                "mean": 300.1796580300086,
+                "median": 301.74056005538694,
+                "std": 5.454488747234276,
+                "min": 288.3067310885791,
+                "max": 309.464269189134,
+                "count": 46,
+                "months_observed": 12
+              },
+              {
+                "year": 2022,
+                "mean": 298.7348890096004,
+                "median": 301.10412023045296,
+                "std": 5.53283592840219,
+                "min": 287.9726036465443,
+                "max": 308.674629139486,
+                "count": 45,
+                "months_observed": 12
+              },
+              {
+                "year": 2023,
+                "mean": 299.70946571095294,
+                "median": 301.0914078927235,
+                "std": 6.582897465356666,
+                "min": 288.869421392987,
+                "max": 311.83383238589687,
+                "count": 46,
+                "months_observed": 12
+              }
+            ],
+            "assumptions": [
+              "Mann-Kendall tests a monotonic trend without assuming normality.",
+              "The variance is corrected for ties and for lag-1 autocorrelation.",
+              "Sen's slope is the median of pairwise slopes and is robust to outliers.",
+              "Ordinary least squares is reported for interpretability, not as the primary test.",
+              "The sampling interval is 8 days; serial correlation is expected and is accounted for."
+            ],
+            "first_vs_last_year": {
+              "first_year": 2019,
+              "first_year_mean": 301.8579,
+              "last_year": 2023,
+              "last_year_mean": 299.7095,
+              "absolute_change": -2.1484,
+              "years_apart": 4,
+              "units": "K"
+            }
+          },
+          "change": {
+            "available": true,
+            "method": "Per grid cell, the mean of all valid observations in the first calendar year is subtracted from the mean in the last calendar year. No interpolation or gap filling is applied.",
+            "units": "K",
+            "start_period": {
+              "start": "2019-01-01",
+              "end": "2019-12-31"
+            },
+            "end_period": {
+              "start": "2023-01-01",
+              "end": "2023-12-31"
+            },
+            "cells_compared": 110,
+            "cells_increasing": 0,
+            "cells_decreasing": 110,
+            "summary": {
+              "count": 110,
+              "mean": -2.0793,
+              "median": -2.0756,
+              "std": 0.2264,
+              "min": -2.6627,
+              "max": -1.4612,
+              "range": 1.2015,
+              "p05": -2.5391,
+              "p25": -2.201,
+              "p75": -1.9306,
+              "p95": -1.7395,
+              "iqr": 0.2704,
+              "skewness": -0.3717,
+              "standard_error": 0.0216
+            },
+            "largest_increases": [
+              {
+                "cell_id": "r000c004",
+                "latitude": -26.338636,
+                "longitude": 28.0125,
+                "start_value": 302.1013,
+                "end_value": 300.64,
+                "change": -1.4612,
+                "percent_change": -0.48,
+                "units": "K"
+              },
+              {
+                "cell_id": "r000c005",
+                "latitude": -26.338636,
+                "longitude": 28.0375,
+                "start_value": 302.2775,
+                "end_value": 300.5882,
+                "change": -1.6893,
+                "percent_change": -0.56,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c007",
+                "latitude": -26.293182,
+                "longitude": 28.0875,
+                "start_value": 300.9546,
+                "end_value": 299.2524,
+                "change": -1.7022,
+                "percent_change": -0.57,
+                "units": "K"
+              },
+              {
+                "cell_id": "r001c007",
+                "latitude": -26.315909,
+                "longitude": 28.0875,
+                "start_value": 301.6436,
+                "end_value": 299.931,
+                "change": -1.7126,
+                "percent_change": -0.57,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c006",
+                "latitude": -26.293182,
+                "longitude": 28.0625,
+                "start_value": 301.0239,
+                "end_value": 299.2955,
+                "change": -1.7284,
+                "percent_change": -0.57,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c008",
+                "latitude": -26.293182,
+                "longitude": 28.1125,
+                "start_value": 302.4041,
+                "end_value": 300.6671,
+                "change": -1.737,
+                "percent_change": -0.57,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c007",
+                "latitude": -26.270455,
+                "longitude": 28.0875,
+                "start_value": 300.8136,
+                "end_value": 299.0711,
+                "change": -1.7425,
+                "percent_change": -0.58,
+                "units": "K"
+              },
+              {
+                "cell_id": "r001c008",
+                "latitude": -26.315909,
+                "longitude": 28.1125,
+                "start_value": 302.5757,
+                "end_value": 300.8188,
+                "change": -1.7569,
+                "percent_change": -0.58,
+                "units": "K"
+              },
+              {
+                "cell_id": "r001c006",
+                "latitude": -26.315909,
+                "longitude": 28.0625,
+                "start_value": 301.5857,
+                "end_value": 299.8133,
+                "change": -1.7724,
+                "percent_change": -0.59,
+                "units": "K"
+              },
+              {
+                "cell_id": "r005c006",
+                "latitude": -26.225,
+                "longitude": 28.0625,
+                "start_value": 301.4978,
+                "end_value": 299.7211,
+                "change": -1.7767,
+                "percent_change": -0.59,
+                "units": "K"
+              }
+            ],
+            "largest_decreases": [
+              {
+                "cell_id": "r003c002",
+                "latitude": -26.270455,
+                "longitude": 27.9625,
+                "start_value": 302.4128,
+                "end_value": 299.7501,
+                "change": -2.6627,
+                "percent_change": -0.88,
+                "units": "K"
+              },
+              {
+                "cell_id": "r006c000",
+                "latitude": -26.202273,
+                "longitude": 27.9125,
+                "start_value": 302.2633,
+                "end_value": 299.6438,
+                "change": -2.6195,
+                "percent_change": -0.87,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c001",
+                "latitude": -26.270455,
+                "longitude": 27.9375,
+                "start_value": 303.0632,
+                "end_value": 300.4529,
+                "change": -2.6103,
+                "percent_change": -0.86,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c000",
+                "latitude": -26.293182,
+                "longitude": 27.9125,
+                "start_value": 303.4143,
+                "end_value": 300.8066,
+                "change": -2.6077,
+                "percent_change": -0.86,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c002",
+                "latitude": -26.293182,
+                "longitude": 27.9625,
+                "start_value": 302.1408,
+                "end_value": 299.5432,
+                "change": -2.5976,
+                "percent_change": -0.86,
+                "units": "K"
+              },
+              {
+                "cell_id": "r006c001",
+                "latitude": -26.202273,
+                "longitude": 27.9375,
+                "start_value": 301.932,
+                "end_value": 299.3891,
+                "change": -2.5429,
+                "percent_change": -0.84,
+                "units": "K"
+              },
+              {
+                "cell_id": "r003c000",
+                "latitude": -26.270455,
+                "longitude": 27.9125,
+                "start_value": 303.4432,
+                "end_value": 300.9086,
+                "change": -2.5346,
+                "percent_change": -0.84,
+                "units": "K"
+              },
+              {
+                "cell_id": "r007c000",
+                "latitude": -26.179545,
+                "longitude": 27.9125,
+                "start_value": 301.7845,
+                "end_value": 299.3034,
+                "change": -2.481,
+                "percent_change": -0.82,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c001",
+                "latitude": -26.293182,
+                "longitude": 27.9375,
+                "start_value": 302.7686,
+                "end_value": 300.3266,
+                "change": -2.442,
+                "percent_change": -0.81,
+                "units": "K"
+              },
+              {
+                "cell_id": "r002c003",
+                "latitude": -26.293182,
+                "longitude": 27.9875,
+                "start_value": 301.2423,
+                "end_value": 298.8223,
+                "change": -2.4201,
+                "percent_change": -0.8,
+                "units": "K"
+              }
+            ],
+            "spatial_path": "change_detection.csv"
+          },
+          "anomaly": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'anomaly' for this question."
+          },
+          "ranking": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'zonal_ranking' for this question."
+          },
+          "hotspot": {
+            "available": false,
+            "not_requested": true,
+            "reason": "The analysis plan did not request 'hotspot_ranking' for this question."
+          },
+          "distribution": {
+            "available": true,
+            "units": "K",
+            "histogram": [
+              {
+                "bin_start": 298.468,
+                "bin_end": 298.8289,
+                "count": 5
+              },
+              {
+                "bin_start": 298.8289,
+                "bin_end": 299.1899,
+                "count": 6
+              },
+              {
+                "bin_start": 299.1899,
+                "bin_end": 299.5509,
+                "count": 8
+              },
+              {
+                "bin_start": 299.5509,
+                "bin_end": 299.9118,
+                "count": 26
+              },
+              {
+                "bin_start": 299.9118,
+                "bin_end": 300.2728,
+                "count": 23
+              },
+              {
+                "bin_start": 300.2728,
+                "bin_end": 300.6338,
+                "count": 12
+              },
+              {
+                "bin_start": 300.6338,
+                "bin_end": 300.9948,
+                "count": 10
+              },
+              {
+                "bin_start": 300.9948,
+                "bin_end": 301.3557,
+                "count": 12
+              },
+              {
+                "bin_start": 301.3557,
+                "bin_end": 301.7167,
+                "count": 4
+              },
+              {
+                "bin_start": 301.7167,
+                "bin_end": 302.0777,
+                "count": 2
+              },
+              {
+                "bin_start": 302.0777,
+                "bin_end": 302.4387,
+                "count": 2
+              }
+            ],
+            "statistics": {
+              "count": 110,
+              "mean": 300.1866,
+              "median": 300.1008,
+              "std": 0.7856,
+              "min": 298.468,
+              "max": 302.4387,
+              "range": 3.9707,
+              "p05": 298.9311,
+              "p25": 299.7326,
+              "p75": 300.7102,
+              "p95": 301.5665,
+              "iqr": 0.9776,
+              "skewness": 0.3232,
+              "standard_error": 0.0749
+            }
+          },
+          "monthly_climatology": [
+            {
+              "month": 1,
+              "month_name": "January",
+              "mean": 304.5057613986481,
+              "median": 304.8951886025971,
+              "std": 2.0551945093933752,
+              "min": 298.7023076923078,
+              "max": 307.0320627291843,
+              "count": 20
+            },
+            {
+              "month": 2,
+              "month_name": "February",
+              "mean": 302.91595505356133,
+              "median": 303.2159698709487,
+              "std": 2.4280644076308224,
+              "min": 297.49999999999994,
+              "max": 307.6726962554056,
+              "count": 20
+            },
+            {
+              "month": 3,
+              "month_name": "March",
+              "mean": 301.1339044666491,
+              "median": 301.27022523109724,
+              "std": 2.1454785172193547,
+              "min": 297.4071334893821,
+              "max": 304.87198610300374,
+              "count": 20
+            },
+            {
+              "month": 4,
+              "month_name": "April",
+              "mean": 297.74159899768205,
+              "median": 297.5340309225181,
+              "std": 2.121079640090635,
+              "min": 294.33258188289585,
+              "max": 303.05913920233996,
+              "count": 16
+            },
+            {
+              "month": 5,
+              "month_name": "May",
+              "mean": 294.2963506095225,
+              "median": 294.5286814289198,
+              "std": 2.0875084917512434,
+              "min": 290.4966998600103,
+              "max": 297.6375218911704,
+              "count": 19
+            },
+            {
+              "month": 6,
+              "month_name": "June",
+              "mean": 290.95349455058647,
+              "median": 290.7246682460427,
+              "std": 1.9897733088645537,
+              "min": 287.9726036465443,
+              "max": 294.62681780311857,
+              "count": 20
+            },
+            {
+              "month": 7,
+              "month_name": "July",
+              "mean": 291.83362210597323,
+              "median": 291.6353170748296,
+              "std": 2.1557241511743253,
+              "min": 288.869421392987,
+              "max": 296.0423932079278,
+              "count": 20
+            },
+            {
+              "month": 8,
+              "month_name": "August",
+              "mean": 297.38051091866413,
+              "median": 297.5357941181471,
+              "std": 2.4379314684617674,
+              "min": 292.332665876979,
+              "max": 301.5484029222236,
+              "count": 20
+            },
+            {
+              "month": 9,
+              "month_name": "September",
+              "mean": 304.1076098185796,
+              "median": 303.71457971786594,
+              "std": 2.2722055194255115,
+              "min": 300.987460510879,
+              "max": 308.674629139486,
+              "count": 20
+            },
+            {
+              "month": 10,
+              "month_name": "October",
+              "mean": 307.69447004032736,
+              "median": 306.43582387313614,
+              "std": 3.4518525824257487,
+              "min": 303.17839629111165,
+              "max": 312.6930140953633,
+              "count": 15
+            },
+            {
+              "month": 11,
+              "month_name": "November",
+              "mean": 306.3816497895974,
+              "median": 306.7934334990166,
+              "std": 2.7427824582910176,
+              "min": 301.7358199058046,
+              "max": 310.50385397951754,
+              "count": 19
+            },
+            {
+              "month": 12,
+              "month_name": "December",
+              "mean": 304.82282941249946,
+              "median": 304.0608250171233,
+              "std": 3.190709281518804,
+              "min": 301.10412023045296,
+              "max": 314.58370741494355,
+              "count": 20
+            }
+          ],
+          "annual_aggregation": [
+            {
+              "year": 2019,
+              "mean": 301.85785669492094,
+              "median": 302.84567165622184,
+              "std": 6.020745442240112,
+              "min": 291.61058688173404,
+              "max": 314.58370741494355,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2020,
+              "mean": 300.4740715472112,
+              "median": 301.9174838047847,
+              "std": 6.066561454256433,
+              "min": 289.1629968091319,
+              "max": 312.24626985791326,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2021,
+              "mean": 300.1796580300086,
+              "median": 301.74056005538694,
+              "std": 5.454488747234276,
+              "min": 288.3067310885791,
+              "max": 309.464269189134,
+              "count": 46,
+              "months_observed": 12
+            },
+            {
+              "year": 2022,
+              "mean": 298.7348890096004,
+              "median": 301.10412023045296,
+              "std": 5.53283592840219,
+              "min": 287.9726036465443,
+              "max": 308.674629139486,
+              "count": 45,
+              "months_observed": 12
+            },
+            {
+              "year": 2023,
+              "mean": 299.70946571095294,
+              "median": 301.0914078927235,
+              "std": 6.582897465356666,
+              "min": 288.869421392987,
+              "max": 311.83383238589687,
+              "count": 46,
+              "months_observed": 12
+            }
+          ],
+          "monthly_precipitation_totals": [],
+          "class_composition": {
+            "available": false,
+            "reason": "modis_lst_day is a continuous variable, so class composition does not apply."
+          },
+          "class_change": {
+            "available": false,
+            "reason": "modis_lst_day is a continuous variable, so class change does not apply."
+          },
+          "regional_comparison": null,
+          "retrieval": {
+            "dataset_id": "MODIS/061/MOD11A2",
+            "dataset_key": "modis_lst_day",
+            "band": "LST_Day_1km",
+            "units": "K",
+            "requested_start": "2019-01-01",
+            "requested_end": "2023-12-31",
+            "used_start": "2019-01-01",
+            "used_end": "2023-12-31",
+            "date_notes": [],
+            "native_scale_m": 1000,
+            "analysis_scale_m": 1000,
+            "tile_scale": 4,
+            "scale_factor": 0.02,
+            "offset": 0,
+            "value_conversion": "kelvin = DN * 0.02; celsius = kelvin - 273.15",
+            "quality_level": "moderate",
+            "grid_cells": 110,
+            "region": {
+              "label": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+              "source": "user_bounding_box",
+              "admin_level": null,
+              "admin_name": null,
+              "country": null,
+              "area_km2": 693.227,
+              "bounds": {
+                "west": 27.9,
+                "south": -26.35,
+                "east": 28.15,
+                "north": -26.1
+              },
+              "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                  [
+                    [
+                      27.9,
+                      -26.35
+                    ],
+                    [
+                      28.15,
+                      -26.35
+                    ],
+                    [
+                      28.15,
+                      -26.1
+                    ],
+                    [
+                      27.9,
+                      -26.1
+                    ],
+                    [
+                      27.9,
+                      -26.35
+                    ]
+                  ]
+                ]
+              },
+              "notes": []
+            },
+            "spatial_resolution_preserved": true,
+            "scenes_available": 230,
+            "scenes_without_valid_pixels": 1,
+            "snapshots": {
+              "overall": {
+                "start": "2019-01-01",
+                "end": "2023-12-31"
+              },
+              "period_start": {
+                "start": "2019-01-01",
+                "end": "2019-12-31"
+              },
+              "period_end": {
+                "start": "2023-01-01",
+                "end": "2023-12-31"
+              }
+            },
+            "per_cell_trend": {
+              "available": false,
+              "reason": "per-cell trend for MODIS/061/MOD11A2 failed: EEException: ImageCollection.reduce: Need 2 bands for Reducer.linearFit, <ImageCollection> has 1."
+            },
+            "pixel_sample": {
+              "requested": false,
+              "returned": 0
+            },
+            "attempts": [
+              {
+                "quality_level": "moderate",
+                "timestamps": 229
+              }
+            ],
+            "observations": {
+              "timestamps": 229,
+              "grid_cells_with_data": 110,
+              "sampled_pixels": 0,
+              "missing_timestamps": 1
+            },
+            "quality_detail": {
+              "strictness": "moderate",
+              "applied": true,
+              "rules": [
+                {
+                  "band": "QC_Day",
+                  "bits": [
+                    0,
+                    1
+                  ],
+                  "accepted_values": [
+                    0,
+                    1
+                  ],
+                  "strictness": "moderate",
+                  "description": "MODIS MOD11A2 mandatory QA (QC_Day bits 0-1). 0 = produced, good quality; 1 = produced but unreliable; 2 = not produced due to clouds; 3 = not produced."
+                }
+              ],
+              "note": "Quality filtering is applied to the imagery before any statistic is computed."
+            },
+            "notes": []
+          }
+        },
+        "trend": {
+          "available": true,
+          "trend_method": "mann_kendall_on_harmonic_residuals",
+          "seasonality": "[object Object]",
+          "units": "K",
+          "observations": 229,
+          "sampleCount": 229,
+          "mann_kendall": {
+            "test": "Mann-Kendall trend test, two-sided, with tie and lag-1 autocorrelation correction",
+            "n": 229,
+            "s": -6844,
+            "s_statistic": -6844,
+            "z": -4.287096740701172,
+            "p_value": 0.00001810234713442854,
+            "trend": "decreasing",
+            "direction": "decreasing",
+            "verdict": "significant at the 99% confidence level (p < 0.01)",
+            "significant_at_95": true,
+            "significant_at_99": true,
+            "lag1_autocorrelation": 0.313770501056614,
+            "tau": -0.26216195510610585
+          },
+          "sens_slope": {
+            "slope_per_year": -0.613882095776893,
+            "slope_ci95_per_year": [
+              -0.8067892320766391,
+              -0.42184509034141393
+            ]
+          },
+          "linear_trend": {
+            "slope_per_year": -0.3943031726361837
+          }
+        },
+        "provenance": "earth_engine",
+        "confidence": 0.75,
+        "grounding": {
+          "numbers_checked": 64,
+          "unverified_numbers": [],
+          "grounded": true,
+          "note": "Each number in the answer must equal a computed value, or a correct rounding of one at the precision stated in the answer, allowing only the documented display conversions. Values that merely happen to be close are reported as unverified."
+        },
+        "studyArea": {
+          "label": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+          "source": "user_bounding_box",
+          "area_km2": 693.227,
+          "bounds": {
+            "west": 27.9,
+            "south": -26.35,
+            "east": 28.15,
+            "north": -26.1
+          },
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+              [
+                [
+                  27.9,
+                  -26.35
+                ],
+                [
+                  28.15,
+                  -26.35
+                ],
+                [
+                  28.15,
+                  -26.1
+                ],
+                [
+                  27.9,
+                  -26.1
+                ],
+                [
+                  27.9,
+                  -26.35
+                ]
+              ]
+            ]
+          }
+        },
+        "completedAt": "2026-12-03T04:35:44+00:00",
+        "agentIterations": 12,
+        "toolLog": [
+          {
+            "step": 1,
+            "tool": "resolve_region",
+            "parameters": {
+              "label": "bbox 27.9000,-26.3500,28.1500,-26.1000",
+              "source": "user_bounding_box",
+              "area_km2": 693.227
+            },
+            "ok": true
+          },
+          {
+            "step": 2,
+            "tool": "get_dataset_metadata",
+            "parameters": {
+              "dataset_key": "modis_lst_day"
+            },
+            "ok": true,
+            "detail": "MODIS Terra Land Surface Temperature and Emissivity 8-Day L3 Global 1km (MOD11A2.061) (MODIS/061/MOD11A2), band LST_Day_1km"
+          },
+          {
+            "step": 3,
+            "tool": "retrieve_dataset",
+            "parameters": {
+              "dataset_key": "modis_lst_day",
+              "band": "LST_Day_1km",
+              "start_date": "2019-01-01",
+              "end_date": "2023-12-31",
+              "quality_level": "moderate",
+              "grid_cells": 110
+            },
+            "ok": true,
+            "detail": "229 valid timestamps retrieved"
+          },
+          {
+            "step": 4,
+            "tool": "calculate_statistics",
+            "parameters": {
+              "operation": "statistics"
+            },
+            "ok": true
+          },
+          {
+            "step": 5,
+            "tool": "calculate_trend",
+            "parameters": {
+              "operation": "trend"
+            },
+            "ok": true
+          },
+          {
+            "step": 6,
+            "tool": "detect_change",
+            "parameters": {
+              "operation": "change_detection"
+            },
+            "ok": true
+          },
+          {
+            "step": 7,
+            "tool": "generate_time_series",
+            "parameters": {
+              "operation": "monthly_climatology"
+            },
+            "ok": true
+          },
+          {
+            "step": 8,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_timeseries.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 9,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_monthly_climatology.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 10,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_annual_trend.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 11,
+            "tool": "generate_chart",
+            "parameters": {
+              "filename": "chart_distribution.png"
+            },
+            "ok": true
+          },
+          {
+            "step": 12,
+            "tool": "get_results",
+            "parameters": {
+              "sections": [
+                "change",
+                "distribution",
+                "trend"
+              ]
+            },
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "archiveManifest": {
+    "includedFiles": [
+      "the-heat-trend-of-south-africa-research-report.pdf",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/chart_annual_trend.png",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/chart_distribution.png",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/chart_monthly_climatology.png",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/chart_timeseries.png",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/series/annual-aggregation.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/series/monthly-climatology.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/charts/series/spatial-value-distribution.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/csv/change_detection.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/csv/derived_pixel_sample.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/csv/grid_statistics.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/csv/original_pixel_sample.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/csv/timeseries.csv",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/geojson/study_area.geojson",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/json/analysis_result.json",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/json/analysis_statistics.json",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/json/final_answer.json",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/json/manifest.json",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/manifest.json",
+      "turns/turn-01-what-is-the-land-surface-temperature-trend-over-south-africa-16-e-33-e/datasets/tables/annual-summary-statistics.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/chart_annual_trend.png",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/chart_distribution.png",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/chart_monthly_climatology.png",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/chart_timeseries.png",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/series/annual-aggregation.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/series/monthly-climatology.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/charts/series/spatial-value-distribution.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/csv/change_detection.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/csv/derived_pixel_sample.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/csv/grid_statistics.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/csv/original_pixel_sample.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/csv/timeseries.csv",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/geojson/study_area.geojson",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/json/analysis_result.json",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/json/analysis_statistics.json",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/json/final_answer.json",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/json/manifest.json",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/manifest.json",
+      "turns/turn-02-what-is-the-land-surface-temperature-trend-sen-s-slope-for-each-major/datasets/tables/annual-summary-statistics.csv"
+    ],
+    "unavailableRemoteFiles": []
+  }
+}

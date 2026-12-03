@@ -1,0 +1,177 @@
+{
+  "ready": true,
+  "files": [
+    {
+      "filename": "analysis_result.json",
+      "type": "json",
+      "description": "Complete machine-readable analysis result including all statistics and artifact references.",
+      "size_bytes": 41481,
+      "data_class": "derived",
+      "media_type": "application/json",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_result.json",
+      "metadata": {}
+    },
+    {
+      "filename": "analysis_statistics.json",
+      "type": "json",
+      "description": "All deterministic analytical results for this analysis, as computed by the engine.",
+      "size_bytes": 20216,
+      "data_class": "derived",
+      "media_type": "application/json",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/analysis_statistics.json",
+      "metadata": {}
+    },
+    {
+      "filename": "change_detection.csv",
+      "type": "csv",
+      "description": "Per-cell change between the first and last calendar year of the record (2019-01-01 vs 2023-12-31).",
+      "size_bytes": 1496,
+      "data_class": "derived",
+      "media_type": "text/csv",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/change_detection.csv",
+      "metadata": {
+        "units": "K",
+        "cells_compared": 110
+      }
+    },
+    {
+      "filename": "chart_annual_trend.png",
+      "type": "chart",
+      "description": "Annual aggregation of the retrieved observations with inter-annual variability.",
+      "size_bytes": 61010,
+      "data_class": "derived",
+      "media_type": "image/png",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_annual_trend.png",
+      "metadata": {}
+    },
+    {
+      "filename": "chart_distribution.png",
+      "type": "chart",
+      "description": "Distribution of grid-cell mean values across the study area.",
+      "size_bytes": 49630,
+      "data_class": "derived",
+      "media_type": "image/png",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_distribution.png",
+      "metadata": {}
+    },
+    {
+      "filename": "chart_monthly_climatology.png",
+      "type": "chart",
+      "description": "Monthly climatology computed from the retrieved observations, with inter-annual variability.",
+      "size_bytes": 50410,
+      "data_class": "derived",
+      "media_type": "image/png",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_monthly_climatology.png",
+      "metadata": {}
+    },
+    {
+      "filename": "chart_timeseries.png",
+      "type": "chart",
+      "description": "Time series of LST_Day_1km for bbox 27.9000,-26.3500,28.1500,-26.1000 with the least-squares trend.",
+      "size_bytes": 150151,
+      "data_class": "derived",
+      "media_type": "image/png",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/chart_timeseries.png",
+      "metadata": {
+        "timestamps": 229,
+        "units": "degC"
+      }
+    },
+    {
+      "filename": "derived_pixel_sample.csv",
+      "type": "csv",
+      "description": "Derived pixel sample (no valid pixels).",
+      "size_bytes": 27,
+      "data_class": "derived",
+      "media_type": "text/csv",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/derived_pixel_sample.csv",
+      "metadata": {
+        "rows": 1,
+        "columns": [
+          "note"
+        ]
+      }
+    },
+    {
+      "filename": "final_answer.json",
+      "type": "json",
+      "description": "Final structured analysis result, including the grounded answer and artifact references.",
+      "size_bytes": 52260,
+      "data_class": "derived",
+      "media_type": "application/json",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/final_answer.json",
+      "metadata": {}
+    },
+    {
+      "filename": "grid_statistics.csv",
+      "type": "csv",
+      "description": "Per-grid-cell statistics: one row per cell per snapshot (period_start, period_end, overall). Values are area means of valid pixels at the dataset's native resolution.",
+      "size_bytes": 66644,
+      "data_class": "derived",
+      "media_type": "text/csv",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/grid_statistics.csv",
+      "metadata": {
+        "cell_value": "area mean",
+        "snapshots": [
+          "overall",
+          "period_end",
+          "period_start"
+        ]
+      }
+    },
+    {
+      "filename": "manifest.json",
+      "type": "json",
+      "description": "Complete artifact manifest for this analysis.",
+      "size_bytes": 6105,
+      "data_class": "derived",
+      "media_type": "application/json",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/manifest.json",
+      "metadata": {}
+    },
+    {
+      "filename": "original_pixel_sample.csv",
+      "type": "csv",
+      "description": "Original pixel sample (no valid pixels were sampled).",
+      "size_bytes": 27,
+      "data_class": "original",
+      "media_type": "text/csv",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/original_pixel_sample.csv",
+      "metadata": {
+        "rows": 1,
+        "columns": [
+          "note"
+        ]
+      }
+    },
+    {
+      "filename": "study_area.geojson",
+      "type": "geojson",
+      "description": "Study-area boundary used for bbox 27.9000,-26.3500,28.1500,-26.1000 (user_bounding_box).",
+      "size_bytes": 873,
+      "data_class": "original",
+      "media_type": "application/json",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/study_area.geojson",
+      "metadata": {}
+    },
+    {
+      "filename": "timeseries.csv",
+      "type": "csv",
+      "description": "Complete area-mean time series at every observation timestamp. The value column is the area mean of valid, quality-filtered pixels at the dataset's native resolution.",
+      "size_bytes": 34875,
+      "data_class": "derived",
+      "media_type": "text/csv",
+      "download_url": "/api/v1/analyses/d6c3e1f366ea4fd7a638c94934e6e5e3/artifacts/timeseries.csv",
+      "metadata": {
+        "rows": 229,
+        "complete": true
+      }
+    }
+  ],
+  "counts": {
+    "total": 14,
+    "original": 2,
+    "derived": 12
+  },
+  "generated_at": "2026-12-03T04:35:44+00:00"
+}
